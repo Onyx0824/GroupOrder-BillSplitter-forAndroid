@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Sign In / 登入</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <div class="app-container">
+    <div class="notch"></div>
+
+    <div class="header-group">
+      <h1 class="page-title">
+        <span class="lang-en">Sign In</span>
+        <span class="lang-zh">登入</span>
+      </h1>
+    </div>
+
+    <!-- 磨砂透光玻璃卡片 -->
+    <div class="glass-card">
+      <form style="display:flex; flex-direction:column; height:100%;">
+        
+        <div class="form-group">
+          <label for="email">
+            <span class="lang-en">Email</span>
+            <span class="lang-zh">電子郵件</span>
+          </label>
+          <input 
+            type="email" 
+            id="email" 
+            class="input-control" 
+            data-placeholder-en="Enter your email..." 
+            data-placeholder-zh="輸入你的電子郵件..." 
+            placeholder="Enter your email..." 
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="password">
+            <span class="lang-en">Password</span>
+            <span class="lang-zh">密碼</span>
+          </label>
+          <input 
+            type="password" 
+            id="password" 
+            class="input-control" 
+            data-placeholder-en="Enter your password..." 
+            data-placeholder-zh="輸入你的密碼..." 
+            placeholder="Enter your password..." 
+          />
+          <button type="button" class="forgot-password-link" id="forgot-password-btn">
+            <span class="lang-en">Forgot password?</span>
+            <span class="lang-zh">忘記密碼？</span>
+          </button>
+        </div>
+
+        <div class="btn-group">
+          <button type="button" class="btn-primary">
+            <span class="lang-en">Sign up</span>
+            <span class="lang-zh">註冊</span>
+          </button>
+          <button type="submit" class="btn-primary">
+            <span class="lang-en">Confirm</span>
+            <span class="lang-zh">確認</span>
+          </button>
+        </div>
+
+      </form>
+    </div>
+
+    <div class="modal-overlay" id="forgot-password-modal" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="forgot-password-title">
+      <div class="modal-card">
+        <button type="button" class="modal-close-btn" id="forgot-password-close" aria-label="Close">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+        <h2 class="section-title forgot-password-title" id="forgot-password-title">
+          <span class="lang-en">Reset password</span>
+          <span class="lang-zh">重設密碼</span>
+        </h2>
+        <p class="forgot-password-copy">
+          <span class="lang-en">Enter the email address associated with your account.</span>
+          <span class="lang-zh">請輸入註冊帳號使用的電子郵件。</span>
+        </p>
+        <form id="forgot-password-form" class="forgot-password-form">
+          <label for="reset-email">
+            <span class="lang-en">Email</span>
+            <span class="lang-zh">電子郵件</span>
+          </label>
+          <input type="email" id="reset-email" class="input-control" autocomplete="email" required>
+          <button type="submit" class="btn-primary">
+            <span class="lang-en">Continue</span>
+            <span class="lang-zh">送出</span>
+          </button>
+        </form>
+        <p class="forgot-password-status" id="forgot-password-status" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <!-- 底部導覽列 -->
+    <nav class="bottom-nav">
+      <button class="nav-item theme-btn" id="theme-toggle-btn" type="button" aria-label="Switch to dark mode" title="Switch to dark mode"><i class="fa-solid fa-moon" aria-hidden="true"></i></button>
+      <button class="nav-item"><i class="fa-solid fa-sack-dollar"></i></button>
+      <button class="nav-item"><i class="fa-solid fa-clipboard-list"></i></button>
+      <button class="nav-item"><i class="fa-regular fa-square-plus"></i></button>
+      <button class="nav-item"><i class="fa-regular fa-user"></i></button>
+      <button class="nav-item lang-btn" id="lang-toggle-btn">中文</button>
+    </nav>
+  </div>
+
+  <script src="app.js"></script>
+
+</body>
+</html>

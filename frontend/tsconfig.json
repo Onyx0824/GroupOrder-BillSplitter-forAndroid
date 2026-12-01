@@ -1,0 +1,12 @@
+// ⚠️ 這個檔案本身不檢查任何檔案（"files": []），只是指向下面兩份設定。
+//
+// 所以型別檢查**一定要用 `npx tsc -b`**（或 `npm run build`，CI 用的就是它）。
+// 用 `npx tsc --noEmit` 不加 -b 的話，它只讀這個檔案、一個檔案都不檢查，
+// 然後回報「沒有錯誤」——2026-09-27 就因此漏掉兩個型別錯誤，到 CI 才爆。
+{
+  "files": [],
+  "references": [
+    { "path": "./tsconfig.app.json" },
+    { "path": "./tsconfig.node.json" }
+  ]
+}

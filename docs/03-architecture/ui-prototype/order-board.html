@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Order Dashboard / 訂單看板</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <div class="app-container">
+    <div class="notch"></div>
+
+    <!-- 頁頭大標題 -->
+    <div class="header-group">
+      <h1 class="page-title">
+        <span class="lang-en">Order Dashboard</span>
+        <span class="lang-zh">訂單看板</span>
+      </h1>
+    </div>
+
+    <!-- 磨砂透光玻璃主卡片 -->
+    <div class="glass-card">
+      
+      <!-- 頂部統計指標數據條 (Overview Header) -->
+      <div class="dashboard-summary">
+        <div class="summary-col">
+          <div class="summary-label">TOTAL ORDERS</div>
+          <div class="summary-value" id="total-members-val">5 Members</div>
+        </div>
+        <div class="summary-col">
+          <div class="summary-label">TOTAL AMOUNT</div>
+          <div class="summary-value green" id="total-amount-val">$530</div>
+        </div>
+        <div class="summary-col">
+          <div class="summary-label">STATUS / TIME LEFT</div>
+          <div class="summary-value status-dot" id="group-status-val" style="display: flex; flex-direction: column; gap: 2px;">
+            <div style="display: flex; align-items: center; gap: 4px;">
+              <span class="dot green"></span>
+              <span class="lang-en">Open</span>
+              <span class="lang-zh">進行中</span>
+            </div>
+            <!-- 剩餘時間倒數 -->
+            <span style="font-size: 11px; color: #e67e22; font-weight: 600;">
+              <i class="fa-regular fa-clock"></i> 
+              <span class="lang-en">2h 15m left</span>
+              <span class="lang-zh">剩 2 小時 15 分</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 訂單成員列表動態容器 -->
+      <div id="board-orders-list" class="dashboard-orders-list"></div>
+
+      <!-- 底部操作按鈕：關閉訂單 -->
+      <div class="btn-group" style="margin-top: auto; padding-top: 15px; justify-content: center;">
+        <button type="button" class="btn-primary" id="btn-close-orders">
+          <span class="lang-en">Close Orders</span>
+          <span class="lang-zh">關閉訂單</span>
+        </button>
+      </div>
+
+    </div>
+
+    <!-- 底部導覽列 -->
+    <nav class="bottom-nav">
+      <button class="nav-item theme-btn" id="theme-toggle-btn" type="button" aria-label="Switch to dark mode" title="Switch to dark mode"><i class="fa-solid fa-moon" aria-hidden="true"></i></button>
+      <button class="nav-item"><i class="fa-solid fa-sack-dollar"></i></button>
+      <button class="nav-item"><i class="fa-solid fa-clipboard-list"></i></button>
+      <button class="nav-item"><i class="fa-regular fa-square-plus"></i></button>
+      <button class="nav-item"><i class="fa-regular fa-user"></i></button>
+      <button class="nav-item lang-btn" id="lang-toggle-btn">中文</button>
+    </nav>
+  </div>
+
+  <script src="mockData.js"></script>
+  <script src="app.js"></script>
+
+</body>
+</html>

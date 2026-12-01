@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>My Orders / 我的訂單</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+  <div class="app-container">
+    <div class="notch"></div>
+
+    <!-- 頁頭大標題與 CONFIRMED 狀態標籤 -->
+    <div class="header-group" style="justify-content: space-between; padding: 0 10px;">
+      <div style="width: 70px;"></div> <!-- 左側保持置中平衡 -->
+      <h1 class="page-title">
+        <span class="lang-en">My Orders</span>
+        <span class="lang-zh">我的訂單</span>
+      </h1>
+      <div style="width: 70px; text-align: right;">
+        <span class="status-badge confirmed" style="font-size: 10px; padding: 3px 8px;">
+          <span class="lang-en">CONFIRMED</span>
+          <span class="lang-zh">已確認</span>
+        </span>
+      </div>
+    </div>
+
+    <!-- 磨砂透光玻璃主卡片 -->
+    <div class="glass-card">
+
+      <!-- 當前點餐團名稱與日期標頭 -->
+      <div class="menu-section-header" style="margin-bottom: 8px;">
+        <h2 class="section-title" id="my-order-group-info" style="margin: 0; font-size: 15px;">
+          <span class="lang-en">Sunny Café • 10/31</span>
+          <span class="lang-zh">陽光咖啡 • 10/31</span>
+        </h2>
+      </div>
+
+      <!-- 當前個人點餐品項動態列表 -->
+      <div class="menu-items-list" id="my-active-order-list" style="margin-bottom: 12px;"></div>
+
+      <!-- 小計金額區塊 -->
+      <div class="list-item" style="justify-content: space-between; background-color: rgba(255, 255, 255, 0.28); margin-bottom: 16px;">
+        <span class="item-title" style="font-weight: bold;">
+          <span class="lang-en">Subtotal</span>
+          <span class="lang-zh">小計</span>
+        </span>
+        <span class="price green" id="my-order-subtotal" style="font-size: 17px;">$125</span>
+      </div>
+
+      <!-- 歷史訂單標頭 -->
+      <div class="menu-section-header" style="margin-bottom: 8px;">
+        <h2 class="section-title" style="margin: 0;">
+          <span class="lang-en">Order History</span>
+          <span class="lang-zh">歷史訂單</span>
+        </h2>
+      </div>
+
+      <!-- 歷史訂單動態列表 -->
+      <div class="menu-items-list" id="my-order-history-list"></div>
+
+    </div>
+
+    <!-- 底部操作雙按鈕 (修改 / 取消) -->
+    <div class="btn-group" style="margin-bottom: 15px;">
+      <button type="button" class="btn-primary" id="btn-modify-order" style="background: rgba(255, 255, 255, 0.75);">
+        <span class="lang-en">Modify</span>
+        <span class="lang-zh">修改</span>
+      </button>
+      <button type="button" class="btn-primary btn-danger" id="btn-cancel-order">
+        <span class="lang-en">Cancel</span>
+        <span class="lang-zh">取消</span>
+      </button>
+    </div>
+
+    <!-- 底部導覽列 -->
+    <nav class="bottom-nav">
+      <button class="nav-item theme-btn" id="theme-toggle-btn" type="button" aria-label="Switch to dark mode" title="Switch to dark mode"><i class="fa-solid fa-moon" aria-hidden="true"></i></button>
+      <button class="nav-item"><i class="fa-solid fa-sack-dollar"></i></button>
+      <button class="nav-item"><i class="fa-solid fa-clipboard-list"></i></button>
+      <button class="nav-item"><i class="fa-regular fa-square-plus"></i></button>
+      <button class="nav-item"><i class="fa-regular fa-user"></i></button>
+      <button class="nav-item lang-btn" id="lang-toggle-btn">中文</button>
+    </nav>
+  </div>
+
+  <script src="mockData.js"></script>
+  <script src="app.js"></script>
+
+</body>
+</html>

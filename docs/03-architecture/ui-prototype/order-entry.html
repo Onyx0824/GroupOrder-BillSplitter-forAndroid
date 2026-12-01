@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Order Entry / 我要點餐</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <div class="app-container">
+    <div class="notch"></div>
+
+    <!-- 頁頭大標題 -->
+    <div class="header-group">
+      <h1 class="page-title">
+        <span class="lang-en">Order Entry</span>
+        <span class="lang-zh">我要點餐</span>
+      </h1>
+    </div>
+
+    <!-- 磨砂透光玻璃主卡片 -->
+    <div class="glass-card">
+      
+      <!-- 入口一：自然語言輸入區塊 -->
+      <div class="form-group" style="margin-bottom: 8px;">
+        <label for="order-input">
+          <span class="lang-en">Natural Language Order</span>
+          <span class="lang-zh">自然語言點餐 (文字輸入)</span>
+        </label>
+        <textarea 
+          id="order-input" 
+          class="input-control textarea-control" 
+          rows="3" 
+          data-placeholder-en="e.g. Bubble Tea x1, Less Ice, Half Sugar..." 
+          data-placeholder-zh="例如：我要一杯珍珠奶茶 微冰半糖、拿鐵去冰..."
+        ></textarea>
+      </div>
+
+      <!-- 自然語言送出按鈕 -->
+      <div style="margin-bottom: 12px; display: flex; justify-content: flex-end;">
+        <button type="button" class="btn-primary" id="btn-parse-order" style="flex: none; padding: 6px 18px; font-size: 13px;">
+          <span class="lang-en">Submit Text</span>
+          <span class="lang-zh">解析送出</span>
+        </button>
+      </div>
+
+      <!-- Prompt 快捷範例按鈕 -->
+      <div class="sample-prompt-group" style="display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap;">
+        <button type="button" class="tab-btn sample-prompt-btn" style="flex: none; padding: 5px 12px; font-size: 12px;">珍珠奶茶 微冰半糖</button>
+        <button type="button" class="tab-btn sample-prompt-btn" style="flex: none; padding: 5px 12px; font-size: 12px;">拿鐵去冰 + 綠茶</button>
+      </div>
+
+      <!-- 入口二：直接從菜單點選與數量加減 -->
+      <div class="menu-section-header">
+        <h2 class="section-title" style="margin: 0;">
+          <span class="lang-en">Select from Menu</span>
+          <span class="lang-zh">從菜單挑選</span>
+        </h2>
+      </div>
+
+      <!-- 菜單列表動態容器 -->
+      <div id="order-menu-list" class="menu-items-list" style="margin-top: 10px;"></div>
+
+      <!-- 底部操作按鈕：確認訂單草稿 -->
+      <div class="btn-group" style="margin-top: auto; padding-top: 15px; justify-content: center;">
+        <button type="button" class="btn-primary" id="btn-submit-order" style="max-width: 220px;">
+          <span class="lang-en">Confirm Order Draft</span>
+          <span class="lang-zh">確認訂單草稿</span>
+        </button>
+      </div>
+
+    </div>
+
+    <!-- 底部導覽列 -->
+    <nav class="bottom-nav">
+      <button class="nav-item theme-btn" id="theme-toggle-btn" type="button" aria-label="Switch to dark mode" title="Switch to dark mode"><i class="fa-solid fa-moon" aria-hidden="true"></i></button>
+      <button class="nav-item"><i class="fa-solid fa-sack-dollar"></i></button>
+      <button class="nav-item"><i class="fa-solid fa-clipboard-list"></i></button>
+      <button class="nav-item"><i class="fa-regular fa-square-plus"></i></button>
+      <button class="nav-item"><i class="fa-regular fa-user"></i></button>
+      <button class="nav-item lang-btn" id="lang-toggle-btn">中文</button>
+    </nav>
+  </div>
+
+  <script src="mockData.js"></script>
+  <script src="app.js"></script>
+
+</body>
+</html>

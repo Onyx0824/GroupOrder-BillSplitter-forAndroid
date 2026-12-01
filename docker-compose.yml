@@ -1,0 +1,165 @@
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: devpassword
+      POSTGRES_DB: grouporder
+    ports:
+      # 主機這邊故意不用預設 5432：開發機上常常已經裝了別的 Postgres 佔用
+      # 這個 port（例如其他課程專案、XAMPP 之類的工具），用 5433 避免衝突。
+      # 容器內部還是 5432，只有「主機看到的」port 改變，DATABASE_URL 要對應更新。
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d grouporder"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  app:
+    # build context 指向 backend/，所以 Dockerfile 裡的 COPY 路徑
+    # （requirements.txt、app/、migrations/）都不用改——它們本來就是
+    # 相對於 context 的路徑，而 context 現在就是 backend/
+    build: ./backend
+    # 蓋掉 Dockerfile 預設的正式啟動指令。做兩件事：
+    #
+    # ① alembic upgrade head——把資料表建好／補上最新的 migration
+    # ② uvicorn --reload——開發模式，改程式碼自動重啟
+    #
+    # ⚠️ **①是 2026-09-27 補上的，補之前每個新 clone 的人都會撞到 500**。
+    # 症狀是註冊時噴 `psycopg.errors.UndefinedTable: relation "user_" does not exist`，
+    # 原因是 `docker compose up` 只啟動了服務，沒有人去建表——而既有成員看不到這個
+    # 問題，因為 `pgdata` volume 留著他們當初手動建好的表。
+    # 這是典型的「在我機器上是好的」：測一百次都不會發現。
+    #
+    # 為什麼放在啟動指令裡而不是寫進 README 叫人記得跑：**靠人記得的步驟遲早會漏**。
+    # 同 ADR-0009 把 `enforce_cutoff` 做成依賴注入的理由——結構上漏不掉才算真的解決。
+    #
+    # 📌 `&&` 代表①失敗就不啟動②。這是刻意的：migration 掛掉卻讓 API 跑起來，
+    # 只會得到一堆看不懂的 500；直接不啟動、把錯誤留在 `docker compose logs app`
+    # 裡，反而好查。
+    #
+    # ⚠️ 這是**開發用**的 compose 檔（ADR-0004）。正式部署不該這樣做——多個副本
+    # 同時啟動會有好幾個行程搶著跑同一份 migration。那邊要拆成獨立的部署步驟。
+    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --reload-dir /app/app"
+    volumes: &backend-volumes
+      # 掛載本機原始碼進容器：改程式碼不用重建 image，跟本機開發手感一樣。
+      # ⚠️ 左邊是主機路徑（搬家後多了 backend/），右邊是容器內路徑（沒變，
+      # 因為 Dockerfile 的 WORKDIR 還是 /app）——兩邊不對稱是正常的
+      - ./backend/app:/app/app
+      - ./backend/migrations:/app/migrations
+      - ./backend/alembic.ini:/app/alembic.ini
+    ports:
+      # ⚠️ 主機這一側的 port 可以用環境變數覆蓋，預設 8000。
+      # 為什麼需要這個彈性：Windows 上 Hyper-V／WSL／Docker Desktop 會「保留」
+      # 一段動態 port 範圍，8000 常常落在裡面，結果是連 Docker 都綁不上去，
+      # 錯誤訊息是看不懂的「存取通訊端被拒絕」（WinError 10013）。
+      # 查自己的機器保留了哪些範圍：
+      #   netsh interface ipv4 show excludedportrange protocol=tcp
+      # 撞到的話在 .env 設 APP_PORT=8200（或其他不在範圍內的號碼）即可。
+      # 容器內部永遠是 8000，只有主機看到的號碼會變
+      - "${APP_PORT:-8000}:8000"
+    environment: &backend-environment
+      # 容器對容器要走 Docker 內部網路，主機名是 service 名稱 db、
+      # 用容器內部 port 5432（不是主機對外的 5433）
+      DATABASE_URL: postgresql+psycopg://postgres:devpassword@db:5432/grouporder
+      LINE_CHANNEL_SECRET: ${LINE_CHANNEL_SECRET:-}
+      LINE_CHANNEL_ACCESS_TOKEN: ${LINE_CHANNEL_ACCESS_TOKEN:-}
+      LINE_BOT_BASIC_ID: ${LINE_BOT_BASIC_ID:-}
+      LINE_PUBLIC_BASE_URL: ${LINE_PUBLIC_BASE_URL:-}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://ollama:11434}
+      VISION_MODEL: ${VISION_MODEL:-qwen3-vl:8b-instruct}
+      ORDER_INTENT_MODEL: ${ORDER_INTENT_MODEL:-qwen3-vl:8b-instruct}
+      MENU_IMPORT_MAX_MB: ${MENU_IMPORT_MAX_MB:-10}
+      MENU_IMPORT_MAX_PIXELS: ${MENU_IMPORT_MAX_PIXELS:-25000000}
+      VISION_TIMEOUT_SECONDS: ${VISION_TIMEOUT_SECONDS:-300}
+      ORDER_INTENT_TIMEOUT_SECONDS: ${ORDER_INTENT_TIMEOUT_SECONDS:-45}
+      LINE_WORKER_POLL_SECONDS: ${LINE_WORKER_POLL_SECONDS:-1}
+      LINE_EVENT_RETENTION_DAYS: ${LINE_EVENT_RETENTION_DAYS:-7}
+      WATCHFILES_FORCE_POLLING: "true"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  line_worker:
+    # 與 app 使用同一 backend image 與程式碼；migration 只由 app 啟動流程執行。
+    build: ./backend
+    command: python -m app.workers.line_events
+    volumes: *backend-volumes
+    environment: *backend-environment
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      app:
+        condition: service_healthy
+
+  frontend:
+    # 直接用官方 node image 跑 dev server，不寫 Dockerfile——
+    # 前端目前只有開發模式需要容器化，正式部署是 build 成靜態檔案交給網頁伺服器，
+    # 兩者需求差太多，硬寫一份 Dockerfile 反而會誤導人以為這就是部署方式
+    image: node:24-alpine
+    working_dir: /app
+    # sh -c 讓這兩件事一次做完：容器第一次跑的時候還沒有 node_modules
+    command: sh -c "npm install && npm run dev"
+    volumes:
+      - ./frontend:/app
+      # ⚠️ 這行是必要的，不是多餘。它讓容器內的 node_modules 走 Docker volume，
+      # 蓋掉上面掛進來的本機 node_modules——因為有些套件含平台相依的二進位檔，
+      # Windows 上裝的那份在 Alpine Linux 容器裡跑不起來
+      - frontend_node_modules:/app/node_modules
+    ports:
+      # 同上，撞到保留範圍時在 .env 設 FRONTEND_PORT
+      - "${FRONTEND_PORT:-5173}:5173"
+    environment:
+      # 容器對容器要走 Docker 內部網路，主機名是 service 名稱 app。
+      # vite.config.ts 的 proxy 會讀這個變數
+      VITE_BACKEND_URL: http://app:8000
+    depends_on:
+      - app
+  
+  ollama:
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    volumes:
+      - ollama_data:/root/.ollama
+    # 不必發布 11434 port；同一個 Compose 網路內的服務可用 http://ollama:11434 連線
+
+  # app 和 line_worker 若共用 backend environment anchor，
+  # 在 anchor 裡修改這一行即可：
+  # OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://ollama:11434}
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: cloudflared
+    restart: unless-stopped
+    command: --no-autoupdate --url http://app:8000
+    #environment:
+    #  - TUNNEL_TOKEN=eyJhIjoiNTUwODk1YjQxMDAyMGRhOTM2MGVhZGMwNzI1NTFkOGEiLCJ0IjoiMjU3OTMxNmYtMGVmOS00MTNmLWFlNzMtYTBjYjM5YjMyOGUyIiwicyI6Ik56Z3hNalk1Tm1ZdE1EWXlOQzAwWlRnNExUbGxaRGd0TlRObE5tTXhNV016TnpRdyJ9
+    depends_on:
+      - app
+
+volumes:
+  pgdata:
+  frontend_node_modules:
+  ollama_data:
+
+networks:
+  tunnel-net:
+    name: tunnel-net
+    driver: bridge

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Create Group / 建立點餐團</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- 引入 Flatpickr 基礎樣式 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+</head>
+<body>
+  <div class="app-container">
+    <div class="notch"></div>
+
+    <div class="header-group">
+      <h1 class="page-title">
+        <span class="lang-en">Create Group</span>
+        <span class="lang-zh">建立點餐團</span>
+      </h1>
+    </div>
+
+    <!-- 磨砂透光玻璃主卡片 -->
+    <div class="glass-card">
+      <form style="display:flex; flex-direction:column; height:100%;">
+        
+        <!-- 團名 -->
+        <div class="form-group">
+          <label for="group-name">
+            <span class="lang-en">Group Name</span>
+            <span class="lang-zh">團名</span>
+          </label>
+          <input 
+            type="text" 
+            id="group-name" 
+            class="input-control" 
+            data-placeholder-en="Enter group name..." 
+            data-placeholder-zh="輸入團名..." 
+            placeholder="Enter group name..." 
+          />
+        </div>
+
+        <!-- 店家 -->
+        <div class="form-group">
+          <label for="store">
+            <span class="lang-en">Store</span>
+            <span class="lang-zh">店家</span>
+          </label>
+          <input 
+            type="text" 
+            id="store" 
+            class="input-control" 
+            data-placeholder-en="Search or enter store..." 
+            data-placeholder-zh="搜尋或輸入店家..." 
+            placeholder="Search or enter store..." 
+          />
+        </div>
+
+        <!-- 截止時間 -->
+        <div class="form-group" style="position: relative;">
+          <label for="deadline-input">
+            <span class="lang-en">Deadline</span>
+            <span class="lang-zh">截止時間</span>
+          </label>
+          <div style="position: relative; width: 100%;">
+            <!-- 移除 value 屬性，交由 Flatpickr 帶入預設值與語系 -->
+            <input 
+              type="text" 
+              id="deadline-input" 
+              class="input-control" 
+              readonly 
+              style="cursor: pointer;"
+            />
+            <i class="fa-regular fa-calendar-days" style="position: absolute; right: 16px; top: 50%; transform: translateY(-50%); pointer-events: none; opacity: 0.6;"></i>
+          </div>
+        </div>
+
+        <!-- 分攤規則 -->
+        <div class="form-group">
+          <label for="splitting-rules">
+            <span class="lang-en">Splitting Rules</span>
+            <span class="lang-zh">分攤規則</span>
+          </label>
+          <select id="splitting-rules" class="select-control">
+            <option value="go-dutch" data-en="Go Dutch" data-zh="均分">Go Dutch</option>
+            <option value="by-item" data-en="By Item" data-zh="按品項">By Item</option>
+          </select>
+        </div>
+
+        <!-- 按鈕區塊 -->
+        <div class="btn-group" style="justify-content: center; margin-top: 20px;">
+          <button type="submit" class="btn-primary" style="max-width: 200px;">
+            <span class="lang-en">Create</span>
+            <span class="lang-zh">建立</span>
+          </button>
+        </div>
+
+      </form>
+    </div>
+
+    <!-- 底部導覽列 -->
+    <nav class="bottom-nav">
+      <button class="nav-item theme-btn" id="theme-toggle-btn" type="button" aria-label="Switch to dark mode" title="Switch to dark mode"><i class="fa-solid fa-moon" aria-hidden="true"></i></button>
+      <button class="nav-item"><i class="fa-solid fa-sack-dollar"></i></button>
+      <button class="nav-item"><i class="fa-solid fa-clipboard-list"></i></button>
+      <button class="nav-item"><i class="fa-regular fa-square-plus"></i></button>
+      <button class="nav-item"><i class="fa-regular fa-user"></i></button>
+      <button class="nav-item lang-btn" id="lang-toggle-btn">中文</button>
+    </nav>
+
+    <!-- 分享與邀請彈窗 (Share Modal) -->
+    <div id="share-modal" class="modal-overlay" style="display: none;">
+      <div class="modal-card" style="text-align: center;">
+        <h3 class="section-title" style="margin-top: 0; margin-bottom: 15px;">
+          <span class="lang-en">Group Created!</span>
+          <span class="lang-zh">點餐團已建立！</span>
+        </h3>
+        
+        <!-- 顯示 Q 版 QR Code -->
+        <div class="qr-box" style="margin: 0 auto 15px auto;">
+          <div class="dummy-qr-bg"></div>
+        </div>
+        
+        <p style="font-size: 13px; color: var(--text-placeholder); margin-bottom: 20px;">
+          <span class="lang-en">Share this QR code or link with members.</span>
+          <span class="lang-zh">請將此 QR Code 或連結分享給成員點餐。</span>
+        </p>
+
+        <div class="btn-group" style="flex-direction: column; gap: 10px;">
+          <button type="button" class="btn-primary" id="btn-copy-link">
+            <i class="fa-solid fa-link" style="margin-right: 6px;"></i>
+            <span class="lang-en">Copy Invite Link</span>
+            <span class="lang-zh">複製邀請連結</span>
+          </button>
+          <button type="button" class="btn-primary" style="background: rgba(255, 255, 255, 0.5);" onclick="window.location.href='order-board.html'">
+            <span class="lang-en">Go to Dashboard</span>
+            <span class="lang-zh">進入訂單看板</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 引入 Flatpickr 套件 JS 與主腳本 -->
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/zh.js"></script>
+  <script src="app.js"></script>
+
+</body>
+</html>

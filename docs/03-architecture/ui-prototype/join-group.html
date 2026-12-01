@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Join Group / 加入點餐團</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+  <div class="app-container">
+    <div class="notch"></div>
+
+    <!-- 頁頭大標題 -->
+    <div class="header-group">
+      <h1 class="page-title">
+        <span class="lang-en">Join Group</span>
+        <span class="lang-zh">加入點餐團</span>
+      </h1>
+    </div>
+
+    <!-- 磨砂透光玻璃主卡片 -->
+    <div class="glass-card">
+      <form style="display: flex; flex-direction: column; height: 100%;">
+
+        <!-- 假 Q 版 QR Code 區塊 (樣式寫於 CSS 中) -->
+        <div class="qr-container" id="btn-scan-qr">
+          <div class="qr-box">
+            <div class="dummy-qr-bg"></div>
+          </div>
+          <div class="qr-hint">
+            <i class="fa-solid fa-camera" style="font-size: 12px;"></i>
+            <span>TAP TO SCAN QR CODE</span>
+          </div>
+        </div>
+
+        <div class="divider-text">
+          <span class="lang-en">or</span>
+          <span class="lang-zh">或</span>
+        </div>
+
+        <!-- 邀請連結 -->
+        <div class="form-group">
+          <label for="invite-link">
+            <span class="lang-en">Invite Link</span>
+            <span class="lang-zh">邀請連結</span>
+          </label>
+          <input 
+            type="text" 
+            id="invite-link" 
+            class="input-control" 
+            data-placeholder-en="Paste link here..." 
+            data-placeholder-zh="貼上連結..." 
+            placeholder="Paste link here..." 
+          />
+        </div>
+
+        <!-- 顯示名稱 -->
+        <div class="form-group">
+          <label for="display-name">
+            <span class="lang-en">Display Name</span>
+            <span class="lang-zh">顯示名稱</span>
+          </label>
+          <input 
+            type="text" 
+            id="display-name" 
+            class="input-control" 
+            data-placeholder-en="Enter your name..." 
+            data-placeholder-zh="輸入你的名稱..." 
+            placeholder="Enter your name..." 
+          />
+        </div>
+
+        <!-- 免註冊提示文字 -->
+        <div style="text-align: center; font-size: 11px; color: var(--text-placeholder); margin: 4px 0 14px 0; font-style: italic;">
+          <span class="lang-en">No account needed — just enter a name to join!</span>
+          <span class="lang-zh">不需要帳號，填名字就能加入！</span>
+        </div>
+
+        <!-- 加入點餐團按鈕 -->
+        <button type="button" class="btn-primary invoice-confirm-btn" id="btn-join-group" style="margin-top: auto;">
+          <span class="lang-en">Join Group</span>
+          <span class="lang-zh">加入點餐團</span>
+        </button>
+
+      </form>
+    </div>
+
+    <!-- 隱藏式開啟相機 Input -->
+    <input type="file" id="input-qr-camera" accept="image/*" capture="environment" style="display: none;">
+
+    <!-- 底部導覽列 -->
+    <nav class="bottom-nav">
+      <button class="nav-item theme-btn" id="theme-toggle-btn" type="button" aria-label="Switch to dark mode" title="Switch to dark mode"><i class="fa-solid fa-moon" aria-hidden="true"></i></button>
+      <button class="nav-item"><i class="fa-solid fa-sack-dollar"></i></button>
+      <button class="nav-item"><i class="fa-solid fa-clipboard-list"></i></button>
+      <button class="nav-item"><i class="fa-regular fa-square-plus"></i></button>
+      <button class="nav-item"><i class="fa-regular fa-user"></i></button>
+      <button class="nav-item lang-btn" id="lang-toggle-btn">中文</button>
+    </nav>
+  </div>
+
+  <script src="mockData.js"></script>
+  <script src="app.js"></script>
+
+</body>
+</html>

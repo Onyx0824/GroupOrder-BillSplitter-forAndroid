@@ -1,0 +1,175 @@
+# 持續整合：每次開 PR 或推到 main 都會自動跑。
+# 原則是「先讓它綠，之後只增不減」。
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    # 後端的程式碼與設定（pyproject.toml）都在 backend/ 底下（2026-09-23 搬家）
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      # 把程式碼抓到 CI 機器上
+      - uses: actions/checkout@v4
+
+      # 準備 Python 環境
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # ruff 是程式碼風格檢查工具，取代舊的 flake8 + black
+      # 版本要固定，並跟 backend/requirements.txt 一致：沒固定的話 ruff 一出新版，
+      # 規則一變，沒改任何程式的 PR 也會突然變紅（2026-10-10 0.17.0 就發生過）
+      - name: 安裝 ruff
+        run: pip install ruff==0.17.0
+
+      - name: 風格檢查
+        run: ruff check .
+
+      - name: 格式檢查
+        run: ruff format --check .
+
+  test:
+    runs-on: ubuntu-latest
+
+    # 模型測試要連真的資料庫（Wave 2 起），這裡起一個臨時的 Postgres 給這個 job 用
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: devpassword
+          POSTGRES_DB: grouporder
+        ports:
+          # CI runner 上沒有別的 Postgres 佔用，直接用預設 5432
+          #（本機是因為常有其他 Postgres 佔著 5432 才改用 5433）
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d grouporder"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+
+    defaults:
+      run:
+        working-directory: backend
+
+    env:
+      DATABASE_URL: postgresql+psycopg://postgres:devpassword@localhost:5432/grouporder
+      # 本機在 Docker 沒開時，需要資料庫的測試會自動略過（方便）。
+      # 但 CI 上「略過」是危險的：資料庫設定若壞掉，一半的測試會被靜靜跳過，
+      # CI 卻照樣綠燈——等於什麼都沒測到還以為通過了。
+      # 設成 1 讓 CI 遇到連不上資料庫時直接失敗，見 tests/conftest.py
+      REQUIRE_DATABASE: '1'
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 安裝套件
+        run: pip install -r requirements.txt
+
+      # 用真正的 migration 建出資料庫，而不是靠 create_all()——
+      # 這樣才會驗證到「migration 本身能不能從零跑起來」
+      - name: 套用 migration
+        run: alembic upgrade head
+
+      # mypy 只檢查 app/，migrations/env.py 是 Alembic 產生的樣板，型別鬆散，先排除
+      - name: mypy 型別檢查
+        run: mypy app
+
+      - name: pytest（含覆蓋率門檻）
+        run: pytest --cov=app --cov-report=term-missing --cov-fail-under=50
+
+  # 前端：型別檢查（含 build）、lint、測試。
+  # 不需要資料庫，也不需要後端跑起來——前端測試用的是假的 fetch
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          # 快取 npm 下載的套件，讓後續的 CI 跑快一點
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      # npm ci 而不是 npm install：嚴格照 package-lock.json 安裝，
+      # 版本完全可重現；lock 檔跟 package.json 對不上時會直接失敗而不是默默修正
+      - name: 安裝套件
+        run: npm ci
+
+      - name: 風格檢查
+        run: npm run lint
+
+      # build 會先跑 tsc -b，型別錯誤在這裡會被抓到
+      - name: 型別檢查與建置
+        run: npm run build
+
+      - name: 前端測試
+        run: npm test
+
+  # 前後端型別同步檢查（AGENTS.md 3.5）。
+  #
+  # ⚠️ 這個 job 是採用前後端分離架構時最容易被忽略、但最致命的一環（ADR-0006）。
+  # 它防的是這個情境：後端把某個欄位改名，前端沒人發現，
+  # 要等使用者點開網頁才爆炸——而那時候已經來不及了。
+  #
+  # 做法是重新產生一次型別，然後檢查有沒有跟 commit 進 repo 的版本不一樣。
+  # 有差異就代表有人改了後端的 schema 卻忘了重新產生前端型別。
+  type-sync:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: 安裝後端套件
+        run: pip install -r requirements.txt
+        working-directory: backend
+
+      - name: 安裝前端套件
+        run: npm ci
+        working-directory: frontend
+
+      - name: 重新產生 OpenAPI 規格
+        run: python scripts/export_openapi.py
+        working-directory: backend
+
+      - name: 重新產生 TypeScript 型別
+        run: npm run gen:api
+        working-directory: frontend
+
+      # git diff --exit-code：有差異就回傳非零，讓 CI 紅燈
+      - name: 檢查型別有沒有過期
+        run: |
+          if ! git diff --exit-code frontend/openapi.json frontend/src/api/schema.d.ts; then
+            echo "::error::前端型別跟後端 schema 不一致。請在本機執行："
+            echo "::error::  cd backend && python scripts/export_openapi.py"
+            echo "::error::  cd ../frontend && npm run gen:api"
+            echo "::error::然後把產生的檔案一起 commit。"
+            exit 1
+          fi

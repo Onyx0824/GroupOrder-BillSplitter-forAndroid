@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Split Settings / 拆帳設定與結果</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+  <div class="app-container">
+    <div class="notch"></div>
+
+    <!-- 頁頭大標題 -->
+    <div class="header-group">
+      <h1 class="page-title">
+        <span class="lang-en">Split Settings</span>
+        <span class="lang-zh">拆帳設定</span>
+      </h1>
+    </div>
+
+    <!-- 磨砂透光玻璃主卡片 -->
+    <div class="glass-card">
+
+      <!-- 區塊一：分攤規則 (Splitting Rules) -->
+      <div class="menu-section-header" style="margin-bottom: 8px;">
+        <h2 class="section-title" style="margin: 0;">
+          <span class="lang-en">Splitting Rules</span>
+          <span class="lang-zh">分攤規則</span>
+        </h2>
+      </div>
+
+      <div class="menu-items-list" id="split-rules-list" style="margin-bottom: 16px;"></div>
+
+      <!-- 區塊二：拆帳結果 (Split Result) -->
+      <div class="menu-section-header" style="margin-bottom: 8px;">
+        <h2 class="section-title" style="margin: 0;">
+          <span class="lang-en">Split Result</span>
+          <span class="lang-zh">拆帳結果</span>
+        </h2>
+      </div>
+
+      <!-- 成員拆帳金額列表 -->
+      <div class="menu-items-list" id="split-results-list"></div>
+
+      <!-- 應付總額卡片 (Total Due) -->
+      <div class="list-item" style="flex-direction: column; align-items: flex-start; gap: 4px; margin-top: 10px; background-color: rgba(255, 255, 255, 0.28);">
+        <div style="display: flex; justify-content: space-between; width: 100%; align-items: center;">
+          <span class="item-title" style="font-weight: bold;">
+            <span class="lang-en">Total Due</span>
+            <span class="lang-zh">應付總額</span>
+          </span>
+          <span class="price green" id="total-due-amount" style="font-size: 17px;">$560</span>
+        </div>
+        <div style="font-size: 11px; color: var(--text-placeholder);" id="total-due-breakdown">
+          <span class="lang-en">Food $530 + Delivery $60 + Service $15 - Discount $40</span>
+          <span class="lang-zh">餐點 $530 + 外送費 $60 + 服務費 $15 - 折扣 $40</span>
+        </div>
+      </div>
+
+      <!-- 確認並送出按鈕 -->
+      <button type="button" class="btn-primary invoice-confirm-btn" id="btn-confirm-split" style="margin-top: 16px;">
+        <span class="lang-en">Confirm & Send</span>
+        <span class="lang-zh">確認並送出</span>
+      </button>
+
+    </div>
+
+    <!-- 底部導覽列 -->
+    <nav class="bottom-nav">
+      <button class="nav-item theme-btn" id="theme-toggle-btn" type="button" aria-label="Switch to dark mode" title="Switch to dark mode"><i class="fa-solid fa-moon" aria-hidden="true"></i></button>
+      <button class="nav-item"><i class="fa-solid fa-sack-dollar"></i></button>
+      <button class="nav-item"><i class="fa-solid fa-clipboard-list"></i></button>
+      <button class="nav-item"><i class="fa-regular fa-square-plus"></i></button>
+      <button class="nav-item"><i class="fa-regular fa-user"></i></button>
+      <button class="nav-item lang-btn" id="lang-toggle-btn">中文</button>
+    </nav>
+  </div>
+
+  <script src="mockData.js"></script>
+  <script src="app.js"></script>
+
+</body>
+</html>

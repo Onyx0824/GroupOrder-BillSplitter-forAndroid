@@ -1,0 +1,54 @@
+# ── Python 執行時產生的，可重建，不進版控 ──────────────
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# ── 密碼與金鑰：最重要的一段，一旦 push 出去就視同外洩 ──
+.env
+*.pem
+*.key
+
+# ── 資料庫檔案與匯出的資料 ────────────────────────────
+*.db
+*.sqlite3
+/data/
+
+# ── 使用者上傳的圖片（測試用的菜單與發票照片）────────────
+/uploads/*
+!/uploads/.gitkeep
+
+# ── 測試與覆蓋率報告 ──────────────────────────────────
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# ── 編輯器個人設定 ────────────────────────────────────
+.idea/
+.vscode/
+
+# Superpowers 執行計畫的本機工作樹與進度 ledger，可由 git history 重建
+.worktrees/
+.superpowers/
+
+# ── 作業系統雜檔 ──────────────────────────────────────
+Thumbs.db
+.DS_Store
+
+# ── 備份檔：有了 git 就不需要 .bak，歷史就是備份 ──────────
+*.bak
+
+# ── BMad skill：工具專屬的轉接資料夾，各自在本機重新產生 ──
+# .agents/skills/ 是跨工具通用格式，會進版控；.claude/skills/ 只是
+# Claude Code 讀取它的 symlink，Windows 上 symlink 進 git 常常失真，
+# 且用別套工具的隊友本來就需要自己那套工具的轉接資料夾，沒必要共用。
+.claude/skills/
+
+# BMad 個人化覆寫設定，不與團隊共用
+_bmad/custom/*.user.toml
+
+# BMad 產出的規劃/實作草稿，尚未經人confirm收進 docs/ 前不進版控
+/_bmad-output/

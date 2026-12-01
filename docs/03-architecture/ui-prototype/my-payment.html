@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>My Payment / 我要付多少</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+  <div class="app-container">
+    <div class="notch"></div>
+
+    <!-- 頁頭大標題 -->
+    <div class="header-group">
+      <h1 class="page-title">
+        <span class="lang-en">My Payment</span>
+        <span class="lang-zh">我要付多少</span>
+      </h1>
+    </div>
+
+    <!-- 上方應付總額突出卡片 -->
+    <div class="payment-hero-card">
+      <div class="hero-label">
+        <span class="lang-en">You Owe</span>
+        <span class="lang-zh">你需要付</span>
+      </div>
+      <div class="hero-amount" id="my-payment-hero-amount">$116</div>
+      <div class="hero-subtext" id="my-payment-hero-subtext">Sunny Café • 10/31</div>
+      <span class="status-badge pending" id="my-payment-status-badge" style="font-size: 10px; padding: 2px 8px; margin-top: 4px;">
+        <span class="lang-en">UNPAID</span>
+        <span class="lang-zh">未付款</span>
+      </span>
+    </div>
+
+    <!-- 磨砂透光玻璃主卡片 -->
+    <div class="glass-card">
+
+      <!-- 金額明細標頭 -->
+      <div class="menu-section-header" style="margin-bottom: 8px;">
+        <h2 class="section-title" style="margin: 0;">
+          <span class="lang-en">Breakdown</span>
+          <span class="lang-zh">金額明細</span>
+        </h2>
+      </div>
+
+      <!-- 個人餐點明細動態列表 -->
+      <div class="menu-items-list" id="my-payment-breakdown-list"></div>
+
+      <!-- 餐點小計、外送費與折扣分攤明細 -->
+      <div class="menu-items-list" id="my-payment-subtotal-list" style="margin-top: 4px; margin-bottom: 12px;"></div>
+
+      <!-- 應付總額列 -->
+      <div class="list-item" style="justify-content: space-between; background-color: rgba(255, 255, 255, 0.28); margin-bottom: 14px;">
+        <span class="item-title" style="font-weight: bold;">
+          <span class="lang-en">Total Due</span>
+          <span class="lang-zh">應付總額</span>
+        </span>
+        <span class="price green" id="my-payment-total-due" style="font-size: 17px;">$116</span>
+      </div>
+
+      <!-- 收款資訊標頭 -->
+      <div class="menu-section-header" style="margin-bottom: 8px;">
+        <h2 class="section-title" style="margin: 0;">
+          <span class="lang-en">Payment Info</span>
+          <span class="lang-zh">收款資訊</span>
+        </h2>
+      </div>
+
+      <!-- 團長轉帳資訊卡片 -->
+      <div class="payment-info-box" id="my-payment-info-box"></div>
+
+      <!-- 標記已付款按鈕 -->
+      <button type="button" class="btn-primary invoice-confirm-btn" id="btn-mark-paid">
+        <span class="lang-en">Mark as Paid</span>
+        <span class="lang-zh">標記已付款</span>
+      </button>
+
+    </div>
+
+    <!-- 底部導覽列 -->
+    <nav class="bottom-nav">
+      <button class="nav-item theme-btn" id="theme-toggle-btn" type="button" aria-label="Switch to dark mode" title="Switch to dark mode"><i class="fa-solid fa-moon" aria-hidden="true"></i></button>
+      <button class="nav-item"><i class="fa-solid fa-sack-dollar"></i></button>
+      <button class="nav-item"><i class="fa-solid fa-clipboard-list"></i></button>
+      <button class="nav-item"><i class="fa-regular fa-square-plus"></i></button>
+      <button class="nav-item"><i class="fa-regular fa-user"></i></button>
+      <button class="nav-item lang-btn" id="lang-toggle-btn">中文</button>
+    </nav>
+  </div>
+
+  <script src="mockData.js"></script>
+  <script src="app.js"></script>
+
+</body>
+</html>

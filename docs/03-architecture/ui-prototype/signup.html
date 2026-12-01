@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Sign Up / 註冊</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <div class="app-container">
+    <div class="notch"></div>
+
+    <!-- 頁頭大標題 -->
+    <div class="header-group">
+      <h1 class="page-title">
+        <span class="lang-en">Sign Up</span>
+        <span class="lang-zh">註冊</span>
+      </h1>
+    </div>
+
+    <!-- 主卡片 -->
+    <div class="glass-card">
+      <form style="display:flex; flex-direction:column; height:100%;">
+        
+        <!-- 暱稱 -->
+        <div class="form-group">
+          <label for="nickname">
+            <span class="lang-en">Nickname</span>
+            <span class="lang-zh">暱稱</span>
+          </label>
+          <input 
+            type="text" 
+            id="nickname" 
+            class="input-control" 
+            data-placeholder-en="Enter your nickname..." 
+            data-placeholder-zh="輸入你的暱稱..." 
+            placeholder="Enter your nickname..." 
+          />
+        </div>
+
+        <!-- 電話號碼 -->
+        <div class="form-group">
+          <label for="phone">
+            <span class="lang-en">Phone Number</span>
+            <span class="lang-zh">電話號碼</span>
+          </label>
+          <input 
+            type="tel" 
+            id="phone" 
+            class="input-control" 
+            data-placeholder-en="Enter your phone number..." 
+            data-placeholder-zh="輸入你的電話號碼..." 
+            placeholder="Enter your phone number..." 
+          />
+        </div>
+
+        <!-- 電子郵件 -->
+        <div class="form-group">
+          <label for="email">
+            <span class="lang-en">Email</span>
+            <span class="lang-zh">電子郵件</span>
+          </label>
+          <input 
+            type="email" 
+            id="email" 
+            class="input-control" 
+            data-placeholder-en="Enter your email..." 
+            data-placeholder-zh="輸入你的電子郵件..." 
+            placeholder="Enter your email..." 
+          />
+        </div>
+
+        <!-- 密碼 -->
+        <div class="form-group">
+          <label for="password">
+            <span class="lang-en">Password</span>
+            <span class="lang-zh">密碼</span>
+          </label>
+          <input 
+            type="password" 
+            id="password" 
+            class="input-control" 
+            data-placeholder-en="Enter your password..." 
+            data-placeholder-zh="輸入你的密碼..." 
+            placeholder="Enter your password..." 
+          />
+        </div>
+
+        <!-- 確認密碼 -->
+        <div class="form-group">
+          <label for="confirm-password">
+            <span class="lang-en">Confirm Password</span>
+            <span class="lang-zh">確認密碼</span>
+          </label>
+          <input 
+            type="password" 
+            id="confirm-password" 
+            class="input-control" 
+            data-placeholder-en="Confirm your password..." 
+            data-placeholder-zh="確認你的密碼..." 
+            placeholder="Confirm your password..." 
+          />
+        </div>
+
+        <!-- 按鈕群組 -->
+        <div class="btn-group">
+          <button type="button" class="btn-primary">
+            <span class="lang-en">Sign in</span>
+            <span class="lang-zh">登入</span>
+          </button>
+          <button type="submit" class="btn-primary">
+            <span class="lang-en">Confirm</span>
+            <span class="lang-zh">確認</span>
+          </button>
+        </div>
+
+      </form>
+    </div>
+
+    <!-- 底部導覽列 -->
+    <nav class="bottom-nav">
+      <button class="nav-item theme-btn" id="theme-toggle-btn" type="button" aria-label="Switch to dark mode" title="Switch to dark mode"><i class="fa-solid fa-moon" aria-hidden="true"></i></button>
+      <button class="nav-item"><i class="fa-solid fa-sack-dollar"></i></button>
+      <button class="nav-item"><i class="fa-solid fa-clipboard-list"></i></button>
+      <button class="nav-item"><i class="fa-regular fa-square-plus"></i></button>
+      <button class="nav-item"><i class="fa-regular fa-user"></i></button>
+      <button class="nav-item lang-btn" id="lang-toggle-btn">中文</button>
+    </nav>
+  </div>
+
+  <script src="app.js"></script>
+
+</body>
+</html>

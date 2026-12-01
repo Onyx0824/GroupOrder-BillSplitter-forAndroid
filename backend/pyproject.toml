@@ -1,0 +1,25 @@
+[tool.mypy]
+python_version = "3.12"
+plugins = ["pydantic.mypy"]
+disallow_untyped_defs = true
+warn_unused_configs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# 把專案根目錄加進 Python 搜尋路徑，讓 `pytest` 跟 `python -m pytest` 兩種呼叫方式
+# 都找得到 app 套件。
+# 沒有這行的話：`python -m pytest` 會過（-m 會自動把當前目錄加進路徑），
+# 但 CI 直接呼叫 `pytest` 會噴 ModuleNotFoundError: No module named 'app'
+# ——本機綠燈、CI 紅燈，而且錯誤訊息完全看不出是這個原因。
+pythonpath = ["."]
+
+[tool.coverage.run]
+source = ["app"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 88
+# .agents/、_bmad/、.claude/ 是 BMAD 技能包帶進來的第三方腳本，不是我們自己的程式碼，不用照我們的風格檢查
+extend-exclude = [".agents", "_bmad", ".claude"]

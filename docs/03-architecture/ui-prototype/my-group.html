@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>My Ordering Group / 我的點餐團</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <div class="app-container">
+    <div class="notch"></div>
+
+    <!-- 頁頭大標題 -->
+    <div class="header-group">
+      <h1 class="page-title">
+        <span class="lang-en">My Ordering Group</span>
+        <span class="lang-zh">我的點餐團</span>
+      </h1>
+    </div>
+
+    <!-- 磨砂透光玻璃主卡片 -->
+    <div class="glass-card">
+      
+      <!-- Section 1: 進行中 (In Progress) -->
+      <h2 class="section-title">
+        <span class="lang-en">In Progress</span>
+        <span class="lang-zh">進行中</span>
+      </h2>
+      <!-- 進行中列表動態容器 -->
+      <div id="in-progress-list"></div>
+
+      <!-- Section 2: 歷史紀錄 (History) -->
+      <h2 class="section-title" style="margin-top: 14px;">
+        <span class="lang-en">History</span>
+        <span class="lang-zh">歷史紀錄</span>
+      </h2>
+      <!-- 歷史紀錄列表動態容器 -->
+      <div id="history-list"></div>
+
+      <!-- 分頁按鈕與頁碼區塊 -->
+      <div class="pagination-group" style="display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 10px;">
+        <button type="button" class="btn-primary" style="flex: initial; width: 32%; padding: 8px 0; font-size: 13px;">
+          <span class="lang-en">Previous</span>
+          <span class="lang-zh">上一頁</span>
+        </button>
+
+        <span style="font-style: italic; font-size: 14px; font-weight: 600; color: var(--text-main);">1 / N</span>
+
+        <button type="button" class="btn-primary" style="flex: initial; width: 32%; padding: 8px 0; font-size: 13px;">
+          <span class="lang-en">Next</span>
+          <span class="lang-zh">下一頁</span>
+        </button>
+      </div>
+
+    </div>
+
+    <!-- 底部導覽列 -->
+    <nav class="bottom-nav">
+      <button class="nav-item theme-btn" id="theme-toggle-btn" type="button" aria-label="Switch to dark mode" title="Switch to dark mode"><i class="fa-solid fa-moon" aria-hidden="true"></i></button>
+      <button class="nav-item"><i class="fa-solid fa-sack-dollar"></i></button>
+      <button class="nav-item"><i class="fa-solid fa-clipboard-list"></i></button>
+      <button class="nav-item"><i class="fa-regular fa-square-plus"></i></button>
+      <button class="nav-item"><i class="fa-regular fa-user"></i></button>
+      <button class="nav-item lang-btn" id="lang-toggle-btn">中文</button>
+    </nav>
+  </div>
+
+  <script src="mockData.js"></script>
+  <script src="app.js"></script>
+
+</body>
+</html>

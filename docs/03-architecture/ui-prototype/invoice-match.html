@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Invoice Match / 發票明細與比對</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <div class="app-container">
+    <div class="notch"></div>
+
+    <div class="header-group">
+      <h1 class="page-title">
+        <span class="lang-en">Invoice Match</span>
+        <span class="lang-zh">發票明細與比對</span>
+      </h1>
+    </div>
+
+    <!-- 頂部頁籤按鈕 -->
+    <div class="invoice-tab-group">
+      <button class="invoice-tab-btn" id="btn-tab-manual" data-mode="manual">
+        <span class="lang-en">Manual Input</span>
+        <span class="lang-zh">手動輸入</span>
+      </button>
+      <button class="invoice-tab-btn active" id="btn-tab-scan" data-mode="scan">
+        <span class="lang-en">Scan Receipt</span>
+        <span class="lang-zh">掃描發票</span>
+      </button>
+    </div>
+
+    <div class="glass-card">
+      
+      <!-- 手動輸入表單面板 (切換至「手動輸入」時顯示，採用標準 input-control 方框風格) -->
+      <div id="invoice-manual-panel" class="mode-panel" style="display: none; margin-bottom: 12px;">
+        <div class="form-group">
+          <label>
+            <span class="lang-en">Item Name</span>
+            <span class="lang-zh">品項名稱</span>
+          </label>
+          <input type="text" id="invoice-manual-name" class="input-control" data-placeholder-en="Enter item name..." data-placeholder-zh="輸入品項名稱..." placeholder="Enter item name..." />
+        </div>
+        
+        <div style="display: flex; gap: 10px;">
+          <div class="form-group" style="flex: 1;">
+            <label>
+              <span class="lang-en">Quantity</span>
+              <span class="lang-zh">數量</span>
+            </label>
+            <input type="number" id="invoice-manual-qty" class="input-control" value="1" min="1" />
+          </div>
+          <div class="form-group" style="flex: 1.2;">
+            <label>
+              <span class="lang-en">Price</span>
+              <span class="lang-zh">單價</span>
+            </label>
+            <input type="number" id="invoice-manual-price" class="input-control" data-placeholder-en="Price..." data-placeholder-zh="單價..." placeholder="Price..." />
+          </div>
+        </div>
+
+        <button type="button" class="btn-primary" id="btn-add-invoice-item" style="flex: none; width: 100%; padding: 8px 0; font-size: 13px; margin-top: 2px;">
+          <i class="fa-solid fa-plus" style="margin-right: 4px;"></i>
+          <span class="lang-en">Add Item</span>
+          <span class="lang-zh">新增發票品項</span>
+        </button>
+      </div>
+
+      <!-- 發票明細標頭 -->
+      <div class="menu-section-header">
+        <div class="section-title" style="margin: 0;">
+          <span class="lang-en">Receipt Line Items</span>
+          <span class="lang-zh">發票明細</span>
+        </div>
+        <span class="count-badge" id="invoice-category-badge" style="font-weight: 600;">
+          <span class="lang-en">Restaurant</span>
+          <span class="lang-zh">餐廳</span>
+        </span>
+      </div>
+
+      <!-- 隱藏拍照/上傳 Input -->
+      <input type="file" id="input-invoice-scan" accept="image/*" style="display: none;">
+
+      <!-- 發票動態品項容器 -->
+      <div class="menu-items-list" id="invoice-items-list" style="margin-top: 8px;"></div>
+
+      <!-- 比對與統計資訊 -->
+      <div class="dashboard-summary" style="margin-top: 16px; margin-bottom: 8px;">
+        <div class="summary-col">
+          <span class="summary-label">INVOICE TOTAL</span>
+          <span class="summary-value green" id="invoice-total">$0</span>
+        </div>
+        <div class="summary-col">
+          <span class="summary-label">ORDER TOTAL</span>
+          <span class="summary-value green" id="order-total">$0</span>
+        </div>
+        <div class="summary-col">
+          <span class="summary-label">MISMATCH</span>
+          <span class="summary-value" id="mismatch-total" style="color: #c62828; display: flex; align-items: center; gap: 4px;">
+            <span style="width: 6px; height: 6px; background-color: #c62828; border-radius: 50%; display: inline-block;"></span>
+            $0
+          </span>
+        </div>
+      </div>
+
+      <!-- 差異提醒警示訊息 -->
+      <div id="mismatch-warning" style="text-align: center; font-size: 11px; color: #d32f2f; margin-bottom: 14px; font-weight: 500;"></div>
+
+      <!-- 確認並繼續按鈕 -->
+      <button type="button" class="btn-primary invoice-confirm-btn" id="btn-confirm-proceed">
+        <span class="lang-en">Confirm & Proceed</span>
+        <span class="lang-zh">確認並繼續</span>
+      </button>
+    </div>
+
+    <nav class="bottom-nav">
+      <button class="nav-item theme-btn" id="theme-toggle-btn" type="button" aria-label="Switch to dark mode" title="Switch to dark mode"><i class="fa-solid fa-moon" aria-hidden="true"></i></button>
+      <button class="nav-item"><i class="fa-solid fa-sack-dollar"></i></button>
+      <button class="nav-item"><i class="fa-solid fa-clipboard-list"></i></button>
+      <button class="nav-item"><i class="fa-regular fa-square-plus"></i></button>
+      <button class="nav-item"><i class="fa-regular fa-user"></i></button>
+      <button class="nav-item lang-btn" id="lang-toggle-btn">中文</button>
+    </nav>
+  </div>
+
+  <script src="mockData.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+{
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
+    "target": "es2023",
+    "lib": ["ES2023", "DOM"],
+    "module": "esnext",
+    "types": ["vite/client"],
+    "allowArbitraryExtensions": true,
+    "skipLibCheck": true,
+
+    /* Bundler mode */
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "jsx": "react-jsx",
+
+    /* Linting */
+    /* ⚠️ 一定要明寫 strict（2026-09-27 補上）。
+       這份設定是 Vite 範本產生的，範本是為 TypeScript 6 寫的——TS 6 的 strict
+       預設開啟，所以範本省略了這一行。但我們為了相容 openapi-typescript
+       降到 TS 5.9，而 5.9 的預設是「關閉」。結果前端從 9/22 建骨架起就一直
+       在非嚴格模式下跑：null／undefined 相關的錯誤 tsc 全都不會抓。
+       打開之後 0 個錯誤，代表程式本身沒問題，只是從來沒被檢查過。 */
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "erasableSyntaxOnly": true,
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": ["src"]
+}

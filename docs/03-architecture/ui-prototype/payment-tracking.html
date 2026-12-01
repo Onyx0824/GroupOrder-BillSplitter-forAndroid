@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Payment Tracking / 收款追蹤</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    /* 橘色統計金額與待付標籤樣式 */
+    .summary-value.orange {
+      color: #e67e22;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <div class="notch"></div>
+
+    <!-- 頁頭大標題 -->
+    <div class="header-group">
+      <h1 class="page-title">
+        <span class="lang-en">Payment Tracking</span>
+        <span class="lang-zh">收款追蹤</span>
+      </h1>
+    </div>
+
+    <!-- 磨砂透光玻璃主卡片 -->
+    <div class="glass-card">
+
+      <!-- 頂部三欄數據統計條 (已收 / 待收 / 總計) -->
+      <div class="dashboard-summary" style="margin-bottom: 16px;">
+        <div class="summary-col">
+          <span class="summary-label">
+            <span class="lang-en">COLLECTED</span>
+            <span class="lang-zh">已收</span>
+          </span>
+          <span class="summary-value green" id="summary-collected">$339</span>
+        </div>
+        <div class="summary-col">
+          <span class="summary-label">
+            <span class="lang-en">PENDING</span>
+            <span class="lang-zh">待收</span>
+          </span>
+          <span class="summary-value orange" id="summary-pending">$221</span>
+        </div>
+        <div class="summary-col">
+          <span class="summary-label">
+            <span class="lang-en">TOTAL</span>
+            <span class="lang-zh">總計</span>
+          </span>
+          <span class="summary-value" id="summary-total" style="font-weight: bold;">$560</span>
+        </div>
+      </div>
+
+      <!-- 區塊一：已收款 (Collected) -->
+      <div class="menu-section-header" style="margin-bottom: 8px;">
+        <h2 class="section-title" style="margin: 0;">
+          <span class="lang-en">Collected</span>
+          <span class="lang-zh">已收款</span>
+        </h2>
+      </div>
+
+      <!-- 已收款成員列表 -->
+      <div class="menu-items-list" id="collected-members-list" style="margin-bottom: 14px;"></div>
+
+      <!-- 區塊二：待收款 (Pending) -->
+      <div class="menu-section-header" style="margin-bottom: 8px;">
+        <h2 class="section-title" style="margin: 0;">
+          <span class="lang-en">Pending</span>
+          <span class="lang-zh">待收款</span>
+        </h2>
+      </div>
+
+      <!-- 待收款成員列表 -->
+      <div class="menu-items-list" id="pending-members-list"></div>
+
+      <!-- 發送催款按鈕 -->
+      <button type="button" class="btn-primary invoice-confirm-btn" id="btn-send-reminder" style="margin-top: auto;">
+        <span class="lang-en">Send Reminder</span>
+        <span class="lang-zh">發送催款</span>
+      </button>
+
+    </div>
+
+    <!-- 底部導覽列 -->
+    <nav class="bottom-nav">
+      <button class="nav-item theme-btn" id="theme-toggle-btn" type="button" aria-label="Switch to dark mode" title="Switch to dark mode"><i class="fa-solid fa-moon" aria-hidden="true"></i></button>
+      <button class="nav-item"><i class="fa-solid fa-sack-dollar"></i></button>
+      <button class="nav-item"><i class="fa-solid fa-clipboard-list"></i></button>
+      <button class="nav-item"><i class="fa-regular fa-square-plus"></i></button>
+      <button class="nav-item"><i class="fa-regular fa-user"></i></button>
+      <button class="nav-item lang-btn" id="lang-toggle-btn">中文</button>
+    </nav>
+  </div>
+
+  <script src="mockData.js"></script>
+  <script src="app.js"></script>
+
+</body>
+</html>

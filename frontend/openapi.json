@@ -1,0 +1,4637 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "GroupOrder-BillSplitter",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/auth/register": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Register",
+        "description": "註冊並直接登入（UC-01）。\n\n註冊完自動發 session，使用者不必再手動登入一次——\n多一個步驟沒有任何安全上的好處，只是多一次操作。",
+        "operationId": "register_api_auth_register_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Login",
+        "description": "登入（UC-01）。",
+        "operationId": "login_api_auth_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserLogin"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Logout",
+        "description": "登出：刪掉這個使用者的所有 session。\n\n刪「所有」而不只是這一個，是因為使用者按登出時的心智模型是\n「把我登出」，而不是「把這個瀏覽分頁登出」。密碼可能外洩時，\n登出一次就能把所有裝置踢掉——這正是用資料庫 session 而不是 JWT\n換來的能力（ADR-0007 3.2）。",
+        "operationId": "logout_api_auth_logout_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Me",
+        "description": "回答「我是誰」，團長與團員都能問（ADR-0007 3.1）。\n\n前端開頁面時呼叫這一支，就能決定要顯示團長介面還是團員介面，\n不必先猜自己是哪種身分。",
+        "operationId": "me_api_auth_me_get",
+        "parameters": [
+          {
+            "name": "X-Member-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Member-Token"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActorRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/groups": {
+      "post": {
+        "tags": [
+          "groups"
+        ],
+        "summary": "Create Group",
+        "description": "建團，建立者自動成為該團團長（UC-03、BR-01）。",
+        "operationId": "create_group_api_groups_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GroupCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "groups"
+        ],
+        "summary": "List My Groups",
+        "description": "列出我當團長的所有團（UC-02、FR-03）。\n\n⚠️ 查詢一定要從 `group_member` 出發並綁上 `user_id`，\n不能直接 `select(Group)` 再過濾——後者只要哪天忘了加 where，\n就會把全站所有團都送出去，而且測試不一定抓得到（本機資料庫通常只有自己的團）。",
+        "operationId": "list_my_groups_api_groups_get",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/GroupRead"
+                  },
+                  "title": "Response List My Groups Api Groups Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/groups/invite/{invite_token}": {
+      "get": {
+        "tags": [
+          "groups"
+        ],
+        "summary": "Preview Group",
+        "description": "拿著邀請連結先看看這是哪一團（UC-05 第一步）。\n\n**這是全系統唯一不需要任何身分就能呼叫的業務端點。**\n所以回傳的欄位刻意很少：只有團名、店家、截止時間，\n看不到成員名單、訂單內容或任何金額。",
+        "operationId": "preview_group_api_groups_invite__invite_token__get",
+        "parameters": [
+          {
+            "name": "invite_token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Invite Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupPreview"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/groups/invite/{invite_token}/join": {
+      "post": {
+        "tags": [
+          "groups"
+        ],
+        "summary": "Join Group",
+        "description": "用邀請碼加入團，只要填顯示名稱（UC-05、FR-07、NFR-01）。\n\n⚠️ 回應裡的 `member_token` 是**明文，而且只出現這一次**——\n資料庫只存雜湊（SHA-256，ADR-0011），之後查不回來（ADR-0007 3.3）。\n前端必須當場存進 localStorage。",
+        "operationId": "join_group_api_groups_invite__invite_token__join_post",
+        "parameters": [
+          {
+            "name": "invite_token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Invite Token"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GroupJoin"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberCredential"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/groups/{group_id}/close": {
+      "post": {
+        "tags": [
+          "groups"
+        ],
+        "summary": "Close Group",
+        "description": "團長提前結束收單（FR-11a、BR-03a）。\n\n## 為什麼需要這支\n\n原本只有「時間到自動截單」（FR-11）。但實際節奏是團長 11:45 看到訂單看板\n上寫著「目前確定要訂的：1200 元」，人都到齊了，他想現在就去跟店家訂——\n卻只能等到 12:00，或是乾等的同時擔心有人又改單。\n\n## ⚠️ 這個操作不可復原\n\n按下去之後不能反悔（BR-03a）。這不是實作偷懶，是 BR-03「團長無權在截止後\n解鎖」的直接延伸——兩者是同一條規則的兩面。若允許解除，團長就能在看完\n所有人點了什麼之後重開收單，而那正是 BR-03 要防止的人工介入。\n\n前端必須在按下去之前明確警告，不能只放一個按鈕。\n\n## 為什麼不是把 cutoff_at 改成現在\n\n那樣「原訂幾點」就消失了。11:50 才來點餐被擋的團員會看到「截止時間 11:45」，\n完全看不出團長提前改過，只會覺得自己記錯。所以寫的是獨立的 `closed_at`，\n兩個時間都留著（BR-03a）。\n\n## 副作用\n\n`enforce_cutoff` 會把該團所有 `CONFIRMED` 訂單轉成 `LOCKED`（ADR-0009）。\n⚠️ 草稿**不會**被鎖、也不會自動送出——那些人從頭到尾沒有成立過訂單，\n拆帳也不會算他們（同 `routers/billing.py` 的 `_participants`）。",
+        "operationId": "close_group_api_groups__group_id__close_post",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/groups/{group_id}/summary": {
+      "get": {
+        "tags": [
+          "groups"
+        ],
+        "summary": "Read Group Summary",
+        "description": "團的名稱與收單狀態，給**已加入的成員**看（2026-09-27 新增）。\n\n## 為什麼需要這支\n\n團員的點餐頁原本只抓「菜單」和「我的訂單」，**完全不知道團有沒有截單**。\n結果是團長 19:05 按了結束收單，團員要等到自己選完品項按送出、\n被擋下來那一刻才知道——實測時被使用者抓到的。\n\n## 為什麼回傳 GroupPreview 而不是新寫一個 schema\n\n`GroupPreview` 是**已經被審過「不洩漏敏感欄位」的那一組**（見\n`test_preview_does_not_leak_sensitive_fields`）：團名、店名、截止時間、\n收單狀態。團員需要的剛好就是這些，看不到邀請碼、分攤規則、其他成員。\n新寫一個的話，就得再審一次「會不會多露了什麼」。\n\n⚠️ 用 `get_group_with_cutoff_enforced` 取團：團員的點餐頁會定時問這支，\n順手把過期的訂單鎖起來（ADR-0009），不必等有人去點餐才觸發。",
+        "operationId": "read_group_summary_api_groups__group_id__summary_get",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "X-Member-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Member-Token"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupPreview"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/groups/{group_id}/settle": {
+      "post": {
+        "tags": [
+          "groups"
+        ],
+        "summary": "Settle Group",
+        "description": "結案（UC-13；TBD-05 於 2026-09-29 決定：隨時可結，但有人未付要先確認）。\n\n- 還沒結束收單 → 422\n- 還有人未付款、`force=false` → **409**，訊息講明幾人、多少錢。\n  前端收到 409 就顯示未付名單請團長確認，確認後帶 `force=true` 再送一次\n- 已經結案 → 409（由 `require_unsettled_group_leader` 擋）\n\n結案之後帳單、拆帳、收款、菜單都不能再改；結案當下還沒付的收款紀錄保持「未付」，\n那就是「結案時誰沒付」的紀錄。",
+        "operationId": "settle_group_api_groups__group_id__settle_post",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettleRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/groups/{group_id}/menu/recognize": {
+      "post": {
+        "tags": [
+          "menu"
+        ],
+        "summary": "Recognize Menu",
+        "description": "Recognize menu candidates for the group leader without persisting them.",
+        "operationId": "recognize_menu_api_groups__group_id__menu_recognize_post",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_recognize_menu_api_groups__group_id__menu_recognize_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MenuRecognitionRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/groups/{group_id}/menu": {
+      "post": {
+        "tags": [
+          "menu"
+        ],
+        "summary": "Create Menu",
+        "description": "建立菜單（UC-04）。一個團只能有一份菜單。\n\n新建的菜單一律是 `DRAFT`（BR-08）——即使是手動輸入也一樣。\n理由是讓三條建立路徑（手動／貼文字／拍照）的下游流程完全相同，\n之後補上 AI 路徑時不需要為它們寫另一套確認流程。",
+        "operationId": "create_menu_api_groups__group_id__menu_post",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MenuCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MenuRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "menu"
+        ],
+        "summary": "Read Menu",
+        "description": "看菜單。團長與**該團的**團員都看得到。\n\n這支不能用 `require_group_leader`——團員要看菜單才點得了餐（UC-06）。\n所以改成自己判斷兩種身分：\n\n- 團員：`actor.group_id` 是他的身分綁定的團（ADR-0007 2.2），\n  跟網址上的團對不起來就當作找不到\n- 團長：必須是**這個團**的團長\n\n⚠️ 一律回 404 而不是 403，理由同 `require_group_leader`：\n不讓人用錯誤碼分辨「團不存在」與「你沒權限」。",
+        "operationId": "read_menu_api_groups__group_id__menu_get",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "X-Member-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Member-Token"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MenuRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "menu"
+        ],
+        "summary": "Delete Menu",
+        "description": "刪掉整份菜單，重新來過。\n\n⚠️ 有人點過餐就不能刪——`order_item` 參照 `menu_item.id`，\n硬刪會留下指向不存在品項的訂單，拆帳時查不到東西。\n資料庫的外鍵也會擋，但在這裡先擋是為了給出人看得懂的訊息。",
+        "operationId": "delete_menu_api_groups__group_id__menu_delete",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/groups/{group_id}/menu/items": {
+      "post": {
+        "tags": [
+          "menu"
+        ],
+        "summary": "Add Item",
+        "description": "新增一個品項（FR-06）。只有草稿狀態能改。",
+        "operationId": "add_item_api_groups__group_id__menu_items_post",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MenuItemCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MenuRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/groups/{group_id}/menu/items/{item_id}": {
+      "put": {
+        "tags": [
+          "menu"
+        ],
+        "summary": "Update Item",
+        "description": "修改一個品項（FR-06）。",
+        "operationId": "update_item_api_groups__group_id__menu_items__item_id__put",
+        "parameters": [
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Item Id"
+            }
+          },
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MenuItemCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MenuRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "menu"
+        ],
+        "summary": "Delete Item",
+        "description": "刪除一個品項（FR-06）。",
+        "operationId": "delete_item_api_groups__group_id__menu_items__item_id__delete",
+        "parameters": [
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Item Id"
+            }
+          },
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MenuRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/groups/{group_id}/menu/confirm": {
+      "post": {
+        "tags": [
+          "menu"
+        ],
+        "summary": "Confirm Menu",
+        "description": "確認菜單，開放點餐（UC-04 第 5 步、BR-09）。\n\n只有團長能確認——BR-09 規定「草稿須由該筆資料的當事人確認」，\n菜單的當事人就是團長。`require_group_leader` 已經擋掉其他人。",
+        "operationId": "confirm_menu_api_groups__group_id__menu_confirm_post",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/MenuConfirmRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MenuRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/groups/{group_id}/menu/reopen": {
+      "post": {
+        "tags": [
+          "menu"
+        ],
+        "summary": "Reopen Menu",
+        "description": "把已確認的菜單退回草稿，讓團長能修正打錯的價格。\n\n⚠️ 只有「還沒有人點餐」時才允許，規則與理由見\n`menu_service.ensure_menu_can_reopen()`。",
+        "operationId": "reopen_menu_api_groups__group_id__menu_reopen_post",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MenuRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/groups/{group_id}/orders/mine": {
+      "put": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Upsert My Order",
+        "description": "建立或整份更新我的訂單草稿（UC-06）。\n\n用 PUT 而不是 POST，因為它是**冪等**的——同樣的內容送兩次，\n結果一樣是那一張訂單，不會變成兩張。這對手機網路特別重要：\n訊號不穩時使用者常常會重複按送出。\n\n整份取代而不是逐項增刪的理由見 `OrderUpsert` 的說明。",
+        "operationId": "upsert_my_order_api_groups__group_id__orders_mine_put",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "X-Member-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Member-Token"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderUpsert"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Read My Order",
+        "description": "看我自己的訂單。還沒點過就 404。",
+        "operationId": "read_my_order_api_groups__group_id__orders_mine_get",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "X-Member-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Member-Token"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/groups/{group_id}/orders/mine/submit": {
+      "post": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Submit My Order",
+        "description": "送出訂單（UC-06 第 5 步：DRAFT → CONFIRMED）。",
+        "operationId": "submit_my_order_api_groups__group_id__orders_mine_submit_post",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "X-Member-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Member-Token"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/groups/{group_id}/orders/mine/cancel": {
+      "post": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Cancel My Order",
+        "description": "取消訂單（UC-07：CONFIRMED → CANCELLED，終態）。",
+        "operationId": "cancel_my_order_api_groups__group_id__orders_mine_cancel_post",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "X-Member-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Member-Token"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/groups/{group_id}/orders/item-summary": {
+      "get": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Read Item Summary",
+        "operationId": "read_item_summary_api_groups__group_id__orders_item_summary_get",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderDraftSummaryRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/groups/{group_id}/orders/items/{menu_item_id}/details": {
+      "get": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Read Item Details",
+        "operationId": "read_item_details_api_groups__group_id__orders_items__menu_item_id__details_get",
+        "parameters": [
+          {
+            "name": "menu_item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Menu Item Id"
+            }
+          },
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderItemDetailsRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/groups/{group_id}/orders/items/{order_item_id}": {
+      "patch": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Update Leader Order Item",
+        "operationId": "update_leader_order_item_api_groups__group_id__orders_items__order_item_id__patch",
+        "parameters": [
+          {
+            "name": "order_item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Order Item Id"
+            }
+          },
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderItemLeaderUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderItemDetailEntryRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Delete Leader Order Item",
+        "operationId": "delete_leader_order_item_api_groups__group_id__orders_items__order_item_id__delete",
+        "parameters": [
+          {
+            "name": "order_item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Order Item Id"
+            }
+          },
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/groups/{group_id}/orders/drafts/submit": {
+      "post": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Submit All Drafts",
+        "operationId": "submit_all_drafts_api_groups__group_id__orders_drafts_submit_post",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderDraftBatchSubmitRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/groups/{group_id}/orders": {
+      "get": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Read Order Board",
+        "description": "團長檢視全團訂單與小計（FR-12、畫面 5）。\n\n⚠️ 這支用 `require_group_leader` 取團，所以**不會**經過\n`get_group_with_cutoff_enforced`——要自己呼叫 `enforce_cutoff`。\n不呼叫的話，團長在截止後打開看板會看到訂單還是「已送出」而非「已鎖定」。",
+        "operationId": "read_order_board_api_groups__group_id__orders_get",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderBoardRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/groups/{group_id}/invoice": {
+      "put": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Upsert Invoice",
+        "description": "輸入或更正這次團購的實付金額（FR-13）。\n\n用 PUT 是因為**一個團只有一張帳單**，重填是覆蓋而不是新增一張。\n它也是冪等的：同樣的數字送兩次，結果一樣。\n\n**改帳單會把既有的拆帳結果刪掉**。不刪的話，團員打開「我要付多少」\n會看到用舊帳單算出來的金額，而畫面上完全沒有線索顯示它已經過期——\n這種錯誤比直接報錯嚴重得多。刪掉之後團長要重按一次「計算拆帳」。",
+        "operationId": "upsert_invoice_api_groups__group_id__invoice_put",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InvoiceUpsert"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoiceRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Read Invoice",
+        "description": "看目前輸入的帳單，連同跟訂單的差額提示。",
+        "operationId": "read_invoice_api_groups__group_id__invoice_get",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoiceRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/groups/{group_id}/split": {
+      "post": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Compute Split",
+        "description": "算出每個人要付多少，並寫進資料庫（UC-09、BR-06）。\n\n重按一次就整批重算（先刪後寫）。之所以不是「有就不算」，是因為團長\n很可能發現帳單打錯、回去改完再算一次——那是預期中的操作。\n\n寫入前會驗兩條不變式，任何一條不成立就整筆拒絕，不寫半套：\n\n1. Σ 每個人的應付 ≡ 實付總額（`verify_invariant`）\n2. 每個人的四段金額相加 ≡ 他的應付（`verify_amount_breakdown`）\n\n金額算錯而且沒人發現，比當場報錯嚴重得多。",
+        "operationId": "compute_split_api_groups__group_id__split_post",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SplitBoardRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Read Split Board",
+        "description": "團長檢視拆帳結果（畫面 7）。還沒算過就 404。",
+        "operationId": "read_split_board_api_groups__group_id__split_get",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SplitBoardRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/groups/{group_id}/split/mine": {
+      "get": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Read My Split",
+        "description": "團員看自己要付多少，含四段明細（UC-10、EB-4）。\n\n刻意**只回自己那一筆**，不回整份名單（NFR-06 權限隔離）。\n團員知道自己付多少就夠了，別人付多少不關他的事——\n而且那份名單裡有其他人的姓名與消費金額。",
+        "operationId": "read_my_split_api_groups__group_id__split_mine_get",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "X-Member-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Member-Token"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MySplitRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/groups/{group_id}/payments": {
+      "get": {
+        "tags": [
+          "payments"
+        ],
+        "summary": "Read Payment Board",
+        "description": "收款進度與每個人的狀態（UC-11、FR-22、畫面 8）。還沒算拆帳時是空清單。",
+        "operationId": "read_payment_board_api_groups__group_id__payments_get",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentBoardRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/groups/{group_id}/payment-account": {
+      "put": {
+        "tags": [
+          "payments"
+        ],
+        "summary": "Update Payment Account",
+        "description": "填或修改收款資訊（FR-20）。每個團各自填（2026-09-29 決定）。",
+        "operationId": "update_payment_account_api_groups__group_id__payment_account_put",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentAccountUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentBoardRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/groups/{group_id}/payments/{payment_id}/paid": {
+      "post": {
+        "tags": [
+          "payments"
+        ],
+        "summary": "Mark Paid",
+        "description": "標記已收款（FR-21）。由團長對照銀行入帳紀錄後手動標記（BR-11，不串金流）。",
+        "operationId": "mark_paid_api_groups__group_id__payments__payment_id__paid_post",
+        "parameters": [
+          {
+            "name": "payment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Payment Id"
+            }
+          },
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentBoardRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/groups/{group_id}/payments/{payment_id}/unpaid": {
+      "post": {
+        "tags": [
+          "payments"
+        ],
+        "summary": "Unmark Paid",
+        "description": "取消已收款的標記（2026-09-29 決定：結案前可以取消，標錯人很常見）。\n\n📌 團員回報的末五碼**不會**被清掉——那是團員說的話，不是團長的判斷。",
+        "operationId": "unmark_paid_api_groups__group_id__payments__payment_id__unpaid_post",
+        "parameters": [
+          {
+            "name": "payment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Payment Id"
+            }
+          },
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentBoardRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/groups/{group_id}/payments/mine/report": {
+      "post": {
+        "tags": [
+          "payments"
+        ],
+        "summary": "Report Transfer",
+        "description": "團員回報已轉帳＋轉出帳號末五碼（FR-22b）。回報錯了可以再回報一次覆蓋。\n\n⚠️ 回報**不等於**已付款。只有團長對過銀行紀錄、標記收到才算數（BR-11）——\n否則任何人按一下「我付了」就能把自己從未付清單上拿掉。",
+        "operationId": "report_transfer_api_groups__group_id__payments_mine_report_post",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "X-Member-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Member-Token"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentReport"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyPaymentRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/groups/{group_id}/line/group-binding": {
+      "post": {
+        "tags": [
+          "line-accounts"
+        ],
+        "summary": "Start Group Binding",
+        "operationId": "start_group_binding_api_groups__group_id__line_group_binding_post",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LineGroupBindingStartRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "line-accounts"
+        ],
+        "summary": "Delete Group Binding",
+        "operationId": "delete_group_binding_api_groups__group_id__line_group_binding_delete",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/groups/{group_id}/line/member-link": {
+      "post": {
+        "tags": [
+          "line-accounts"
+        ],
+        "summary": "Start Member Link",
+        "operationId": "start_member_link_api_groups__group_id__line_member_link_post",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "X-Member-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Member-Token"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LineMemberLinkStartRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "line-accounts"
+        ],
+        "summary": "Delete Member Link",
+        "operationId": "delete_member_link_api_groups__group_id__line_member_link_delete",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "X-Member-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Member-Token"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/integrations/line/account-link": {
+      "get": {
+        "tags": [
+          "line-accounts"
+        ],
+        "summary": "Account Link Redirect",
+        "operationId": "account_link_redirect_api_integrations_line_account_link_get",
+        "parameters": [
+          {
+            "name": "attempt_token",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Attempt Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/integrations/line/webhook": {
+      "post": {
+        "tags": [
+          "line"
+        ],
+        "summary": "Receive Webhook",
+        "description": "Verify exact bytes, de-duplicate events and commit the inbox batch.",
+        "operationId": "receive_webhook_api_integrations_line_webhook_post",
+        "parameters": [
+          {
+            "name": "X-Line-Signature",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Line-Signature"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Receive Webhook Api Integrations Line Webhook Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Health",
+        "description": "存活檢查，故意不碰資料庫，CI 不需要真的 Postgres。",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Health Health Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ActorRead": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "display": {
+            "type": "string",
+            "title": "Display"
+          },
+          "group_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Group Id"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RoleEnum"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "id",
+          "display"
+        ],
+        "title": "ActorRead",
+        "description": "「現在是誰在操作」的回應（對應 ADR-0007 的兩種身分）。\n\n團長與團員是兩種不同的身分，但前端需要一個統一的方式問「我是誰」，\n所以用同一個型別表達，靠 `kind` 區分。\n\n這樣前端只要呼叫一支 `/api/auth/me` 就能決定要顯示團長介面還是團員介面，\n不必先猜自己是哪種身分、再挑不同的端點去問。"
+      },
+      "Body_recognize_menu_api_groups__group_id__menu_recognize_post": {
+        "properties": {
+          "image": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "Image"
+          }
+        },
+        "type": "object",
+        "required": [
+          "image"
+        ],
+        "title": "Body_recognize_menu_api_groups__group_id__menu_recognize_post"
+      },
+      "DiscrepancyRead": {
+        "properties": {
+          "expected_total_int": {
+            "type": "integer",
+            "title": "Expected Total Int"
+          },
+          "actual_total_int": {
+            "type": "integer",
+            "title": "Actual Total Int"
+          },
+          "difference_int": {
+            "type": "integer",
+            "title": "Difference Int"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "expected_total_int",
+          "actual_total_int",
+          "difference_int",
+          "message"
+        ],
+        "title": "DiscrepancyRead",
+        "description": "帳單金額與訂單加總的差額（EB-5、UC-08 例外）。\n\n⚠️ 這是**提示不是錯誤**，出現它不代表流程被擋住。差額有很多正當原因\n（店家算錯、少拿一份、有沒登記的費用），系統不替團長判斷是哪一種。"
+      },
+      "GroupCreate": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "store_name": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 1,
+            "title": "Store Name"
+          },
+          "cutoff_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Cutoff At"
+          },
+          "split_method": {
+            "$ref": "#/components/schemas/SplitMethod",
+            "default": "EQUAL"
+          },
+          "remainder_strategy": {
+            "$ref": "#/components/schemas/RemainderStrategy",
+            "default": "LEADER_ABSORBS"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "store_name",
+          "cutoff_at"
+        ],
+        "title": "GroupCreate",
+        "description": "建團（UC-03、FR-02）。"
+      },
+      "GroupJoin": {
+        "properties": {
+          "display_name": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 1,
+            "title": "Display Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "display_name"
+        ],
+        "title": "GroupJoin",
+        "description": "加入團（UC-05、FR-07）。只要顯示名稱，不需要註冊（NFR-01）。"
+      },
+      "GroupPreview": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "store_name": {
+            "type": "string",
+            "title": "Store Name"
+          },
+          "cutoff_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Cutoff At"
+          },
+          "is_past_cutoff": {
+            "type": "boolean",
+            "title": "Is Past Cutoff"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "settled_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Settled At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "store_name",
+          "cutoff_at",
+          "is_past_cutoff",
+          "closed_at",
+          "settled_at"
+        ],
+        "title": "GroupPreview",
+        "description": "拿著邀請連結、但還沒加入時看到的資訊（UC-05 第一步）。\n\n這是**唯一一個不需要任何身分就能看的端點**，所以欄位要克制：\n只有「這是哪一團、還能不能加入」，看不到成員名單、訂單、金額。\n知道邀請碼的人本來就能加入，讓他先看到團名是合理的；\n但讓他看到誰已經點了什麼，就超出必要範圍了。"
+      },
+      "GroupRead": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "store_name": {
+            "type": "string",
+            "title": "Store Name"
+          },
+          "cutoff_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Cutoff At"
+          },
+          "split_method": {
+            "$ref": "#/components/schemas/SplitMethod"
+          },
+          "remainder_strategy": {
+            "$ref": "#/components/schemas/RemainderStrategy"
+          },
+          "invite_token": {
+            "type": "string",
+            "title": "Invite Token"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "is_past_cutoff": {
+            "type": "boolean",
+            "title": "Is Past Cutoff"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "settled_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Settled At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "store_name",
+          "cutoff_at",
+          "split_method",
+          "remainder_strategy",
+          "invite_token",
+          "created_at",
+          "is_past_cutoff",
+          "closed_at",
+          "settled_at"
+        ],
+        "title": "GroupRead",
+        "description": "回傳給團長的團資料。\n\n⚠️ 含 `invite_token`——這個欄位**只能給團長看**。\n團員拿到別人的邀請碼沒有直接危害（那本來就是拿來分享的），\n但把它放進任何團員也看得到的回應，等於讓團員能替團長發邀請。"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "InvoiceRead": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "group_id": {
+            "type": "integer",
+            "title": "Group Id"
+          },
+          "total_amount_int": {
+            "type": "integer",
+            "title": "Total Amount Int"
+          },
+          "delivery_fee_int": {
+            "type": "integer",
+            "title": "Delivery Fee Int"
+          },
+          "service_fee_int": {
+            "type": "integer",
+            "title": "Service Fee Int"
+          },
+          "discount_int": {
+            "type": "integer",
+            "title": "Discount Int"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "submitted_meal_total_int": {
+            "type": "integer",
+            "title": "Submitted Meal Total Int"
+          },
+          "discrepancy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DiscrepancyRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "group_id",
+          "total_amount_int",
+          "delivery_fee_int",
+          "service_fee_int",
+          "discount_int",
+          "created_at",
+          "submitted_meal_total_int",
+          "discrepancy"
+        ],
+        "title": "InvoiceRead",
+        "description": "一張帳單，附帶「跟訂單對不對得起來」的判斷。"
+      },
+      "InvoiceUpsert": {
+        "properties": {
+          "total_amount_int": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Total Amount Int"
+          },
+          "delivery_fee_int": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Delivery Fee Int",
+            "default": 0
+          },
+          "service_fee_int": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Service Fee Int",
+            "default": 0
+          },
+          "discount_int": {
+            "type": "integer",
+            "maximum": 0.0,
+            "title": "Discount Int",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "total_amount_int"
+        ],
+        "title": "InvoiceUpsert",
+        "description": "團長輸入這次團購實際付了多少（FR-13）。\n\n⚠️ **只有 `total_amount_int` 是必填**。BR-12 說得很清楚：品項明細是選配，\n只填總額就要能跑完拆帳、收款、結案——因為台灣的手搖店、便當店經常\n不提供明細，把明細列為必要條件會讓一半以上的場景用不了系統。\n\n三項附加費用預設 0，是為了讓「自取、沒有外送費」這個最常見的情況\n不用填任何額外欄位。"
+      },
+      "LineGroupBindingStartRead": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "command": {
+            "type": "string",
+            "title": "Command"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "command",
+          "expires_at"
+        ],
+        "title": "LineGroupBindingStartRead"
+      },
+      "LineMemberLinkStartRead": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "bot_url": {
+            "type": "string",
+            "title": "Bot Url"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "bot_url",
+          "expires_at"
+        ],
+        "title": "LineMemberLinkStartRead"
+      },
+      "MemberCredential": {
+        "properties": {
+          "member_token": {
+            "type": "string",
+            "title": "Member Token"
+          },
+          "group_id": {
+            "type": "integer",
+            "title": "Group Id"
+          },
+          "member_id": {
+            "type": "integer",
+            "title": "Member Id"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "role": {
+            "$ref": "#/components/schemas/RoleEnum"
+          }
+        },
+        "type": "object",
+        "required": [
+          "member_token",
+          "group_id",
+          "member_id",
+          "display_name",
+          "role"
+        ],
+        "title": "MemberCredential",
+        "description": "加入成功後回傳的團員憑證。\n\n⚠️ `member_token` 是**明文**，而且**只在這一次回應裡出現**——\n資料庫只存雜湊（SHA-256，ADR-0011），之後再也查不回來（ADR-0007 3.3）。\n前端必須把它存進 localStorage，弄丟就只能請團長重發邀請。"
+      },
+      "MenuConfirmRequest": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "const": "PHOTO",
+            "title": "Source"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MenuItemCreate"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "items"
+        ],
+        "title": "MenuConfirmRequest",
+        "description": "團長校正 AI 候選後，一次寫入並確認菜單的可選 payload。"
+      },
+      "MenuCreate": {
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/MenuSource",
+            "default": "MANUAL"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MenuItemCreate"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "title": "MenuCreate",
+        "description": "建立菜單（UC-04）。\n\nv1 只開放 `MANUAL`（手動輸入）。另外兩條路徑（貼文字解析、拍照辨識）\n需要先選定 AI 供應商，見架構設計第 6 節。\n⚠️ 仍然把 `source` 放進 API 而不是後端寫死，是因為三條路徑之後會共用\n同一支端點——先留好欄位，之後補上不用改前端的呼叫方式。"
+      },
+      "MenuItemCreate": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "price_int": {
+            "type": "integer",
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Price Int"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "price_int"
+        ],
+        "title": "MenuItemCreate",
+        "description": "新增或修改一個品項（FR-06）。"
+      },
+      "MenuItemRead": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "price_int": {
+            "type": "integer",
+            "title": "Price Int"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "price_int"
+        ],
+        "title": "MenuItemRead"
+      },
+      "MenuRead": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "group_id": {
+            "type": "integer",
+            "title": "Group Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/MenuStatus"
+          },
+          "source": {
+            "$ref": "#/components/schemas/MenuSource"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MenuItemRead"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "order_item_count": {
+            "type": "integer",
+            "title": "Order Item Count"
+          },
+          "can_reopen": {
+            "type": "boolean",
+            "title": "Can Reopen"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "group_id",
+          "status",
+          "source",
+          "items",
+          "order_item_count",
+          "can_reopen",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "MenuRead",
+        "description": "回傳給前端的菜單。\n\n含 `items`，因為畫面上「菜單」跟「品項清單」永遠一起出現——\n分成兩支 API 只會讓前端多跑一趟。"
+      },
+      "MenuRecognitionRead": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RecognizedMenuItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "unresolved_texts": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Unresolved Texts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "warnings",
+          "unresolved_texts"
+        ],
+        "title": "MenuRecognitionRead",
+        "description": "圖片辨識結果，只是候選，不代表已寫入或發布菜單。"
+      },
+      "MenuSource": {
+        "type": "string",
+        "enum": [
+          "PASTED_TEXT",
+          "PHOTO",
+          "MANUAL"
+        ],
+        "title": "MenuSource"
+      },
+      "MenuStatus": {
+        "type": "string",
+        "enum": [
+          "DRAFT",
+          "CONFIRMED"
+        ],
+        "title": "MenuStatus"
+      },
+      "MyPaymentRead": {
+        "properties": {
+          "transfer_note_code": {
+            "type": "string",
+            "title": "Transfer Note Code"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PaymentStatus"
+          },
+          "reported_account_last5": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reported Account Last5"
+          },
+          "marked_paid_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Marked Paid At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "transfer_note_code",
+          "status",
+          "reported_account_last5",
+          "marked_paid_at"
+        ],
+        "title": "MyPaymentRead",
+        "description": "團員自己的付款狀態（顯示在「我要付多少」上）。"
+      },
+      "MySplitRead": {
+        "properties": {
+          "split": {
+            "$ref": "#/components/schemas/SplitRead"
+          },
+          "group_name": {
+            "type": "string",
+            "title": "Group Name"
+          },
+          "store_name": {
+            "type": "string",
+            "title": "Store Name"
+          },
+          "invoice_total_amount_int": {
+            "type": "integer",
+            "title": "Invoice Total Amount Int"
+          },
+          "participant_count": {
+            "type": "integer",
+            "title": "Participant Count"
+          },
+          "payment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MyPaymentRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "payment_account": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Account"
+          }
+        },
+        "type": "object",
+        "required": [
+          "split",
+          "group_name",
+          "store_name",
+          "invoice_total_amount_int",
+          "participant_count",
+          "payment",
+          "payment_account"
+        ],
+        "title": "MySplitRead",
+        "description": "團員的「我要付多少」（UC-10、FR-17、EB-4）。\n\n刻意**不回傳其他人的金額**——團員只需要知道自己的（NFR-06 權限隔離）。"
+      },
+      "OrderBoardRead": {
+        "properties": {
+          "orders": {
+            "items": {
+              "$ref": "#/components/schemas/OrderRead"
+            },
+            "type": "array",
+            "title": "Orders"
+          },
+          "submitted_total_int": {
+            "type": "integer",
+            "title": "Submitted Total Int"
+          },
+          "draft_total_int": {
+            "type": "integer",
+            "title": "Draft Total Int"
+          },
+          "submitted_count": {
+            "type": "integer",
+            "title": "Submitted Count"
+          },
+          "draft_count": {
+            "type": "integer",
+            "title": "Draft Count"
+          },
+          "is_past_cutoff": {
+            "type": "boolean",
+            "title": "Is Past Cutoff"
+          },
+          "cutoff_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Cutoff At"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "orders",
+          "submitted_total_int",
+          "draft_total_int",
+          "submitted_count",
+          "draft_count",
+          "is_past_cutoff",
+          "cutoff_at",
+          "closed_at"
+        ],
+        "title": "OrderBoardRead",
+        "description": "團長的訂單看板（FR-12、畫面 5）。\n\n⚠️ **「已送出」與「草稿」的金額刻意分成兩個欄位**（2026-09-26 修正）。\n\n原本只有一個 `total_int`，而它把草稿也加進去了。團長會照著那個數字\n去跟店家訂餐——但草稿的人如果最後沒按送出，截單後那筆訂單不會成立\n（草稿不會自動送出），錢就由團長自己吸收。\n\n分成兩個之後，「要訂多少」只有一個答案，不會被還沒確定的訂單污染。"
+      },
+      "OrderDraftBatchSubmitRead": {
+        "properties": {
+          "submitted_order_count": {
+            "type": "integer",
+            "title": "Submitted Order Count"
+          },
+          "submitted_item_count": {
+            "type": "integer",
+            "title": "Submitted Item Count"
+          },
+          "submitted_total_int": {
+            "type": "integer",
+            "title": "Submitted Total Int"
+          }
+        },
+        "type": "object",
+        "required": [
+          "submitted_order_count",
+          "submitted_item_count",
+          "submitted_total_int"
+        ],
+        "title": "OrderDraftBatchSubmitRead"
+      },
+      "OrderDraftSummaryRead": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/OrderItemDraftSummaryRead"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "draft_order_count": {
+            "type": "integer",
+            "title": "Draft Order Count"
+          },
+          "draft_item_count": {
+            "type": "integer",
+            "title": "Draft Item Count"
+          },
+          "draft_total_int": {
+            "type": "integer",
+            "title": "Draft Total Int"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "draft_order_count",
+          "draft_item_count",
+          "draft_total_int"
+        ],
+        "title": "OrderDraftSummaryRead"
+      },
+      "OrderItemCreate": {
+        "properties": {
+          "menu_item_id": {
+            "type": "integer",
+            "title": "Menu Item Id"
+          },
+          "qty": {
+            "type": "integer",
+            "maximum": 99.0,
+            "minimum": 1.0,
+            "title": "Qty"
+          },
+          "options_note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Options Note"
+          },
+          "recipient_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 30
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recipient Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "menu_item_id",
+          "qty"
+        ],
+        "title": "OrderItemCreate",
+        "description": "訂單裡的一個品項。"
+      },
+      "OrderItemDetailEntryRead": {
+        "properties": {
+          "order_item_id": {
+            "type": "integer",
+            "title": "Order Item Id"
+          },
+          "group_member_id": {
+            "type": "integer",
+            "title": "Group Member Id"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "qty": {
+            "type": "integer",
+            "title": "Qty"
+          },
+          "options_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Options Note"
+          },
+          "recipient_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recipient Name"
+          },
+          "subtotal_int": {
+            "type": "integer",
+            "title": "Subtotal Int"
+          },
+          "order_status": {
+            "$ref": "#/components/schemas/OrderStatus"
+          },
+          "can_modify": {
+            "type": "boolean",
+            "title": "Can Modify"
+          }
+        },
+        "type": "object",
+        "required": [
+          "order_item_id",
+          "group_member_id",
+          "display_name",
+          "qty",
+          "options_note",
+          "recipient_name",
+          "subtotal_int",
+          "order_status",
+          "can_modify"
+        ],
+        "title": "OrderItemDetailEntryRead"
+      },
+      "OrderItemDetailsRead": {
+        "properties": {
+          "menu_item_id": {
+            "type": "integer",
+            "title": "Menu Item Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "price_int": {
+            "type": "integer",
+            "title": "Price Int"
+          },
+          "draft_total_qty": {
+            "type": "integer",
+            "title": "Draft Total Qty"
+          },
+          "draft_member_count": {
+            "type": "integer",
+            "title": "Draft Member Count"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/OrderItemDetailEntryRead"
+            },
+            "type": "array",
+            "title": "Entries"
+          }
+        },
+        "type": "object",
+        "required": [
+          "menu_item_id",
+          "name",
+          "price_int",
+          "draft_total_qty",
+          "draft_member_count",
+          "entries"
+        ],
+        "title": "OrderItemDetailsRead"
+      },
+      "OrderItemDraftSummaryRead": {
+        "properties": {
+          "menu_item_id": {
+            "type": "integer",
+            "title": "Menu Item Id"
+          },
+          "draft_total_qty": {
+            "type": "integer",
+            "title": "Draft Total Qty"
+          },
+          "draft_member_count": {
+            "type": "integer",
+            "title": "Draft Member Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "menu_item_id",
+          "draft_total_qty",
+          "draft_member_count"
+        ],
+        "title": "OrderItemDraftSummaryRead"
+      },
+      "OrderItemLeaderUpdate": {
+        "properties": {
+          "qty": {
+            "type": "integer",
+            "maximum": 99.0,
+            "minimum": 1.0,
+            "title": "Qty"
+          },
+          "options_note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Options Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "qty"
+        ],
+        "title": "OrderItemLeaderUpdate"
+      },
+      "OrderItemRead": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "menu_item_id": {
+            "type": "integer",
+            "title": "Menu Item Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "qty": {
+            "type": "integer",
+            "title": "Qty"
+          },
+          "subtotal_int": {
+            "type": "integer",
+            "title": "Subtotal Int"
+          },
+          "options_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Options Note"
+          },
+          "recipient_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recipient Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "menu_item_id",
+          "name",
+          "qty",
+          "subtotal_int",
+          "options_note",
+          "recipient_name"
+        ],
+        "title": "OrderItemRead"
+      },
+      "OrderRead": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "group_member_id": {
+            "type": "integer",
+            "title": "Group Member Id"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "is_leader": {
+            "type": "boolean",
+            "title": "Is Leader"
+          },
+          "status": {
+            "$ref": "#/components/schemas/OrderStatus"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/OrderItemRead"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total_int": {
+            "type": "integer",
+            "title": "Total Int"
+          },
+          "can_modify": {
+            "type": "boolean",
+            "title": "Can Modify"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "group_member_id",
+          "display_name",
+          "is_leader",
+          "status",
+          "items",
+          "total_int",
+          "can_modify",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "OrderRead",
+        "description": "一張訂單。"
+      },
+      "OrderStatus": {
+        "type": "string",
+        "enum": [
+          "DRAFT",
+          "CONFIRMED",
+          "CANCELLED",
+          "LOCKED"
+        ],
+        "title": "OrderStatus"
+      },
+      "OrderUpsert": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/OrderItemCreate"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "OrderUpsert",
+        "description": "建立或整份取代一張訂單草稿（UC-06 第 4 步）。\n\n⚠️ 刻意做成「整份取代」而不是逐項增刪。理由是點餐的心智模型是\n「我的這一單」——使用者在草稿畫面上加加減減，最後按一次送出。\n做成逐項 API 會讓前端要處理「哪些是新增、哪些是修改、哪些要刪」，\n而那個比對邏輯放在前端遲早會出錯。"
+      },
+      "PaymentAccountUpdate": {
+        "properties": {
+          "account": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Account"
+          }
+        },
+        "type": "object",
+        "required": [
+          "account"
+        ],
+        "title": "PaymentAccountUpdate",
+        "description": "團長填收款資訊。自由輸入，例如「國泰 013-123456789」或 LINE Pay 手機號。"
+      },
+      "PaymentBoardRead": {
+        "properties": {
+          "payment_account": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Account"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/PaymentRowRead"
+            },
+            "type": "array",
+            "title": "Rows"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/PaymentSummaryRead"
+          }
+        },
+        "type": "object",
+        "required": [
+          "payment_account",
+          "rows",
+          "summary"
+        ],
+        "title": "PaymentBoardRead",
+        "description": "團長的收款追蹤（UC-11、畫面 8）。\n\n⚠️ **不含團長自己**：團長那份是他自己負擔的，不需要轉給誰。"
+      },
+      "PaymentReport": {
+        "properties": {
+          "account_last5": {
+            "type": "string",
+            "maxLength": 10,
+            "title": "Account Last5"
+          }
+        },
+        "type": "object",
+        "required": [
+          "account_last5"
+        ],
+        "title": "PaymentReport",
+        "description": "團員回報已轉帳（FR-22b）。"
+      },
+      "PaymentRowRead": {
+        "properties": {
+          "transfer_note_code": {
+            "type": "string",
+            "title": "Transfer Note Code"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PaymentStatus"
+          },
+          "reported_account_last5": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reported Account Last5"
+          },
+          "marked_paid_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Marked Paid At"
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "group_member_id": {
+            "type": "integer",
+            "title": "Group Member Id"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "amount_int": {
+            "type": "integer",
+            "title": "Amount Int"
+          }
+        },
+        "type": "object",
+        "required": [
+          "transfer_note_code",
+          "status",
+          "reported_account_last5",
+          "marked_paid_at",
+          "id",
+          "group_member_id",
+          "display_name",
+          "amount_int"
+        ],
+        "title": "PaymentRowRead",
+        "description": "團長收款追蹤頁的一列（畫面 8）。"
+      },
+      "PaymentStatus": {
+        "type": "string",
+        "enum": [
+          "UNPAID",
+          "PAID"
+        ],
+        "title": "PaymentStatus"
+      },
+      "PaymentSummaryRead": {
+        "properties": {
+          "expected_int": {
+            "type": "integer",
+            "title": "Expected Int"
+          },
+          "collected_int": {
+            "type": "integer",
+            "title": "Collected Int"
+          },
+          "pending_int": {
+            "type": "integer",
+            "title": "Pending Int"
+          },
+          "paid_count": {
+            "type": "integer",
+            "title": "Paid Count"
+          },
+          "unpaid_count": {
+            "type": "integer",
+            "title": "Unpaid Count"
+          },
+          "reported_unpaid_count": {
+            "type": "integer",
+            "title": "Reported Unpaid Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "expected_int",
+          "collected_int",
+          "pending_int",
+          "paid_count",
+          "unpaid_count",
+          "reported_unpaid_count"
+        ],
+        "title": "PaymentSummaryRead"
+      },
+      "RecognizedMenuItem": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "price_int": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Int"
+          },
+          "source_text": {
+            "type": "string",
+            "title": "Source Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "source_text"
+        ],
+        "title": "RecognizedMenuItem",
+        "description": "AI 從圖片提出的候選品項；不確定的價格保留為 ``None``。"
+      },
+      "RemainderStrategy": {
+        "type": "string",
+        "enum": [
+          "LEADER_ABSORBS"
+        ],
+        "title": "RemainderStrategy",
+        "description": "尾差歸屬規則（BR-07）。"
+      },
+      "RoleEnum": {
+        "type": "string",
+        "enum": [
+          "LEADER",
+          "MEMBER"
+        ],
+        "title": "RoleEnum"
+      },
+      "SettleRequest": {
+        "properties": {
+          "force": {
+            "type": "boolean",
+            "title": "Force",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "SettleRequest",
+        "description": "結案（UC-13）。\n\n還有人沒付款時，第一次送 `force=false` 會被擋下（409）並告訴你還有幾人、多少錢；\n團長看過未付名單、確定要結案，再送一次 `force=true`（TBD-05，2026-09-29 決定）。"
+      },
+      "SplitBoardRead": {
+        "properties": {
+          "splits": {
+            "items": {
+              "$ref": "#/components/schemas/SplitRead"
+            },
+            "type": "array",
+            "title": "Splits"
+          },
+          "invoice": {
+            "$ref": "#/components/schemas/InvoiceRead"
+          },
+          "total_final_amount_int": {
+            "type": "integer",
+            "title": "Total Final Amount Int"
+          },
+          "participant_count": {
+            "type": "integer",
+            "title": "Participant Count"
+          },
+          "excluded_count": {
+            "type": "integer",
+            "title": "Excluded Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "splits",
+          "invoice",
+          "total_final_amount_int",
+          "participant_count",
+          "excluded_count"
+        ],
+        "title": "SplitBoardRead",
+        "description": "團長的拆帳結果總覽（UC-09、畫面 7）。"
+      },
+      "SplitMethod": {
+        "type": "string",
+        "enum": [
+          "EQUAL",
+          "PROPORTIONAL"
+        ],
+        "title": "SplitMethod",
+        "description": "附加費用與折抵的分攤方法（BR-06 第 2 步）。"
+      },
+      "SplitRead": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "group_member_id": {
+            "type": "integer",
+            "title": "Group Member Id"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "is_leader": {
+            "type": "boolean",
+            "title": "Is Leader"
+          },
+          "meal_amount_int": {
+            "type": "integer",
+            "title": "Meal Amount Int"
+          },
+          "delivery_share_int": {
+            "type": "integer",
+            "title": "Delivery Share Int"
+          },
+          "service_fee_share_int": {
+            "type": "integer",
+            "title": "Service Fee Share Int"
+          },
+          "discount_share_int": {
+            "type": "integer",
+            "title": "Discount Share Int"
+          },
+          "remainder_adjustment_int": {
+            "type": "integer",
+            "title": "Remainder Adjustment Int"
+          },
+          "final_amount_int": {
+            "type": "integer",
+            "title": "Final Amount Int"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "group_member_id",
+          "display_name",
+          "is_leader",
+          "meal_amount_int",
+          "delivery_share_int",
+          "service_fee_share_int",
+          "discount_share_int",
+          "remainder_adjustment_int",
+          "final_amount_int",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "SplitRead",
+        "description": "一位成員的應付金額，四段分開（FR-17、EB-4）。\n\n⚠️ **四段金額不是為了好看，是這個系統的核心價值**。問題定義第一句話是\n「做一次沒人說得清楚規則的分帳」——只給一個總額就回到了原本的問題：\n團員收到「你要付 187 元」而不知道為什麼，只能選擇相信或不相信。\n\n四段相加必然等於 `final_amount_int`（後端每次寫入前都會驗，\n見 `split_service.verify_amount_breakdown`）。"
+      },
+      "UserCreate": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 8,
+            "title": "Password"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "UserCreate",
+        "description": "註冊（UC-01）。"
+      },
+      "UserLogin": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          },
+          "password": {
+            "type": "string",
+            "title": "Password"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "UserLogin",
+        "description": "登入（UC-01）。"
+      },
+      "UserRead": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "email",
+          "created_at"
+        ],
+        "title": "UserRead",
+        "description": "回傳給前端的使用者資料。\n\n⚠️ 這裡沒有 `password_hash`，而且**永遠不要加**。"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

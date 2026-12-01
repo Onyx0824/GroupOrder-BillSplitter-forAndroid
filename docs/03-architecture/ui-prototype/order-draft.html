@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Draft Order / 訂單草稿</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+  <div class="app-container">
+    <div class="notch"></div>
+
+    <!-- 頁頭大標題與 EDITED 狀態標籤 -->
+    <div class="header-group" style="justify-content: space-between; padding: 0 10px;">
+      <div style="width: 60px;"></div> <!-- 左側保持置中平衡 -->
+      <h1 class="page-title">
+        <span class="lang-en">Draft Order</span>
+        <span class="lang-zh">訂單草稿</span>
+      </h1>
+      <div style="width: 60px; text-align: right;">
+        <span class="edited-badge">EDITED</span>
+      </div>
+    </div>
+
+    <!-- 磨砂透光玻璃主卡片 -->
+    <div class="glass-card">
+
+      <!-- 訂單項目標頭 -->
+      <div class="menu-section-header" style="margin-bottom: 8px;">
+        <h2 class="section-title" style="margin: 0;">
+          <span class="lang-en">Order Items</span>
+          <span class="lang-zh">訂單項目</span>
+        </h2>
+      </div>
+
+      <!-- 訂單草稿動態列表 -->
+      <div class="menu-items-list" id="draft-items-list" style="margin-bottom: 12px;"></div>
+
+      <!-- 小計金額與待確認提醒 -->
+      <div class="list-item" style="flex-direction: column; align-items: flex-start; gap: 4px; background-color: rgba(255, 255, 255, 0.28);">
+        <div style="display: flex; justify-content: space-between; width: 100%; align-items: center;">
+          <span class="item-title" style="font-weight: bold;">
+            <span class="lang-en">Subtotal</span>
+            <span class="lang-zh">小計</span>
+          </span>
+          <span class="price green" id="draft-subtotal-price" style="font-size: 17px;">$125</span>
+        </div>
+        <div style="font-size: 11px; color: #e67e22; font-weight: 500;" id="draft-review-count">
+          <span class="lang-en">1 item needs review</span>
+          <span class="lang-zh">1 項待確認</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- 底部操作雙按鈕 (編輯項目 / 確認送出) -->
+    <div class="btn-group" style="margin-bottom: 15px;">
+      <button type="button" class="btn-primary" id="btn-edit-items" style="background: rgba(255, 255, 255, 0.65);">
+        <span class="lang-en">Edit Items</span>
+        <span class="lang-zh">編輯項目</span>
+      </button>
+      <button type="button" class="btn-primary" id="btn-confirm-draft">
+        <span class="lang-en">Confirm & Send</span>
+        <span class="lang-zh">確認送出</span>
+      </button>
+    </div>
+
+    <!-- 底部導覽列 -->
+    <nav class="bottom-nav">
+      <button class="nav-item theme-btn" id="theme-toggle-btn" type="button" aria-label="Switch to dark mode" title="Switch to dark mode"><i class="fa-solid fa-moon" aria-hidden="true"></i></button>
+      <button class="nav-item"><i class="fa-solid fa-sack-dollar"></i></button>
+      <button class="nav-item"><i class="fa-solid fa-clipboard-list"></i></button>
+      <button class="nav-item"><i class="fa-regular fa-square-plus"></i></button>
+      <button class="nav-item"><i class="fa-regular fa-user"></i></button>
+      <button class="nav-item lang-btn" id="lang-toggle-btn">中文</button>
+    </nav>
+  </div>
+
+  <script src="mockData.js"></script>
+  <script src="app.js"></script>
+
+</body>
+</html>
