@@ -148,7 +148,7 @@ services:
     image: cloudflare/cloudflared:latest
     container_name: cloudflared
     restart: unless-stopped
-    command: --no-autoupdate --url http://app:8000
+    command: "tunnel --no-autoupdate --url http://app:8000"
     depends_on:
       - app
 
