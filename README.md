@@ -33,6 +33,48 @@
 
 ---
 
+## 系統架構
+
+Docker Compose 一次啟動 6 個服務：
+
+| Service | 映像 | 對外 port | 用途 |
+|---|---|---|---|
+| `frontend` | `node:24-alpine` | 5173（可用 `FRONTEND_PORT` 改） | React + Vite dev server，`/api` 代理到 `app` |
+| `app` | 專案自建 image | 8000（可用 `APP_PORT` 改） | FastAPI 後端；啟動時先執行 `alembic upgrade head` |
+| `db` | `postgres:16` | 5433（容器內 5432） | PostgreSQL |
+| `ollama` | `ollama/ollama:latest` | 無（只在 Compose 內部網路，以 `http://ollama:11434` 連線） | 本地模型：菜單照片辨識、LINE 自然語言點餐；需要 NVIDIA GPU，模型存在 `ollama_data` volume |
+| `cloudflared` | `cloudflare/cloudflared` | 無 | Cloudflare Quick Tunnel（`--url http://app:8000`），產生臨時公開 HTTPS 網址，讓 LINE 平台連到本機後端 |
+| `line_worker` | 與 `app` 相同的後端 Dockerfile | 無 | 處理 LINE 事件 inbox（`python -m app.workers.line_events`） |
+
+```mermaid
+flowchart LR
+    Browser["瀏覽器"] -->|":5173"| FE["frontend<br/>Vite dev server"]
+    FE -->|"/api 代理"| APP["app<br/>FastAPI :8000"]
+    APP --> DB[("db<br/>PostgreSQL 16")]
+    APP -->|"菜單照片辨識"| OLLAMA["ollama<br/>Qwen3-VL"]
+    LINE["LINE Platform"] -->|"HTTPS webhook"| CF["cloudflared<br/>Quick Tunnel"]
+    CF --> APP
+    WORKER["line_worker"] -->|"讀寫 inbox"| DB
+    WORKER -->|"自然語言點餐"| OLLAMA
+    WORKER -->|"回覆訊息"| LINE
+```
+
+三條主要資料流：
+
+1. **網頁操作**：瀏覽器 → `frontend` → `app` → `db`。前端一律呼叫同源 `/api`，由 Vite 代理到 `app:8000`。
+2. **菜單照片辨識**：`app` 呼叫 `ollama` 產生草稿，團長確認後才寫入 `db`。
+3. **LINE 點餐**：LINE → `cloudflared` → `app`（webhook 只寫入 inbox）→ `line_worker` 取出事件並呼叫 `ollama` 解析意圖 → 回覆 LINE 候選；使用者按「確認加入」後才寫入訂單。
+
+LINE 相關服務（`cloudflared`、`line_worker`）沒有設定時，不影響 APP 的人工點餐主流程。
+
+**注意事項**
+
+- **GPU**：`ollama` service 在 `docker-compose.yml` 預留了 NVIDIA GPU（`count: all`）。電腦沒有 NVIDIA GPU（或 Docker 沒有 GPU 支援）時，`docker compose up` 會在這個 service 失敗。兩種作法：① 刪掉 `ollama` 的 `deploy:` 區塊，改用 CPU（8B 視覺模型會很慢）；② 改用主機上的 Ollama：在 `.env` 設 `OLLAMA_BASE_URL=http://host.docker.internal:11434`，並只啟動其他服務：`docker compose up -d app frontend line_worker`。
+- **模型與資料**：模型在 `ollama_data` volume、資料庫在 `pgdata` volume。`docker compose down` 不會刪除它們；加上 `-v` 才會連資料庫資料與已下載的模型一起清掉。
+- **公開網址**：`cloudflared` 使用 Quick Tunnel，網址是隨機的 `https://<隨機字串>.trycloudflare.com`，**每次重啟都會改變**，而且指向整個後端 API。不需要 LINE 時，可以只啟動其餘服務：`docker compose up -d app frontend ollama`。
+
+---
+
 ## 快速開始
 
 > 以下功能已接上現有後端 API；目前工作樹尚未完成真實瀏覽器端到端走查（2026-10-01）：
@@ -62,20 +104,23 @@ Copy-Item .env.example .env
 
 ### 菜單照片辨識（本機 Ollama）
 
-照片辨識由後端呼叫本機 Ollama，預設模型為 `qwen3-vl:8b-instruct`。Ollama 與模型需另外安裝／下載；本專案啟動時不會自行安裝，也不會自動拉取大型模型。完成 Ollama 安裝後，在主機執行：
+照片辨識由後端呼叫 Ollama，預設模型為 `qwen3-vl:8b-instruct`。Docker Compose 已內建 `ollama` service，但模型檔很大，**不會自動下載**；第一次啟動後請拉取一次：
 
 ```powershell
-ollama pull qwen3-vl:8b-instruct
+docker compose exec ollama ollama pull qwen3-vl:8b-instruct
 ```
 
-使用 Docker Compose 時，後端預設透過 `http://host.docker.internal:11434` 存取主機上的 Ollama；若後端直接跑在主機，預設則是 `http://127.0.0.1:11434`。可在 `.env` 覆寫：
+（`ollama` service 需要 NVIDIA GPU，沒有 GPU 的作法見「系統架構」的注意事項。）
+
+使用 Docker Compose 時，後端預設連線 `http://ollama:11434`（Compose 內部網路）。若想改用主機上已安裝的 Ollama，在 `.env` 設 `OLLAMA_BASE_URL=http://host.docker.internal:11434`。方法二（後端直接跑在主機）預設則是 `http://127.0.0.1:11434`，需自行安裝主機版 Ollama 並執行 `ollama pull qwen3-vl:8b-instruct`。
+可在 `.env` 覆寫：
 
 ```dotenv
 OLLAMA_BASE_URL=http://127.0.0.1:11434
 VISION_MODEL=qwen3-vl:8b-instruct
 MENU_IMPORT_MAX_MB=10
 MENU_IMPORT_MAX_PIXELS=25000000
-VISION_TIMEOUT_SECONDS=90
+VISION_TIMEOUT_SECONDS=300
 ```
 
 團長可在菜單頁選擇「掃描照片」，上傳 JPEG、PNG 或 WebP。瀏覽器會先縮圖並轉成 JPEG，再送往後端；後端仍會檢查檔案大小、格式與總像素數。原始圖片只在請求期間於記憶體中處理，不會保存到資料庫或檔案系統。
@@ -90,7 +135,7 @@ VISION_TIMEOUT_SECONDS=90
 docker compose up -d
 ```
 
-這行會啟動三個容器：資料庫、後端（8000）、前端（5173）。後端用 `--reload`、前端是 Vite dev server，兩邊改程式碼都會自動更新，不用重建 image。打開 <http://localhost:5173> 就能用。詳見 `docs/adr/0004-containerize-app-for-local-dev.md`。
+這行會啟動 [系統架構](#系統架構) 中的 6 個服務（資料庫、後端 8000、前端 5173、ollama、cloudflared、line_worker）。後端用 `--reload`、前端是 Vite dev server，兩邊改程式碼都會自動更新，不用重建 image。打開 <http://localhost:5173> 就能用。詳見 `docs/adr/0004-containerize-app-for-local-dev.md`。
 
 **資料表不用自己建**：`app` 容器的啟動指令是
 `alembic upgrade head && uvicorn ...`，每次啟動都會先把資料表建好或補上最新的
@@ -226,6 +271,7 @@ backend/                  後端（FastAPI，純 JSON API）
 │   ├── schemas/          Pydantic 的 API 輸入輸出型別
 │   ├── services/         商業邏輯（純函式，不碰資料庫與 HTTP）
 │   ├── routers/          HTTP 端點（只做驗證與呼叫）
+│   ├── workers/          背景 worker（LINE 事件 inbox：line_events）
 │   └── dependencies.py   共用的身分與授權判斷
 ├── tests/
 ├── migrations/           Alembic 資料庫版本
@@ -252,7 +298,15 @@ docs/
 
 prompts/          版本化的 prompt 模板
 uploads/          使用者上傳的圖片（不進版控）
-docker-compose.yml
+
+.github/          GitHub Actions（CI）
+.agents/          AI 輔助開發設定（不影響執行）
+_bmad/            BMAD 方法的 agent／workflow 設定（AI 輔助開發，不影響執行）
+skills-lock.json  AI agent skills 的版本鎖定
+structure.txt     專案目錄結構快照
+docker-compose.yml  六個服務的編排（見「系統架構」）
+.env.example      環境變數範本（複製成 .env；.env 不進版控）
+AGENTS.md  CONTRIBUTING.md
 ```
 
 ⚠️ **後端指令一律先 `cd backend`**——`pyproject.toml` 與 `alembic.ini` 都在那裡，
@@ -278,7 +332,10 @@ docker-compose.yml
 | 測試 | pytest ＋ hypothesis ＋ coverage |
 | 程式碼品質 | ruff ＋ mypy |
 | CI | GitHub Actions |
-| AI | 多模態 API（菜單解析、發票辨識、自然語言點餐） |
+| 本地 AI | Ollama（Qwen3-VL）：菜單照片辨識、LINE 自然語言點餐（Tool Calling）；發票辨識規劃中 |
+| 容器編排 | Docker Compose（6 個服務；前端容器使用 `node:24-alpine`） |
+| 對外連線 | Cloudflare Quick Tunnel（`cloudflared`，開發用） |
+| 訊息整合 | LINE Messaging API ＋ Account Linking，DB inbox ＋ worker（ADR-0012） |
 
 選型理由與被否決的替代方案記錄在 [docs/adr/](docs/adr/)。
 
@@ -343,7 +400,7 @@ LINE 自然語言點餐沿用 APP 的點餐團、菜單、訂單與團員歸屬�
 
 2. 啟用 webhook，並把 channel secret 與長效 channel access token 只放在部署環境的 secret store。不要提交真實值到 `.env` 或版本庫。
 3. 將官方帳號 Basic ID（含開頭 `@`）設為 `LINE_BOT_BASIC_ID`。團員 APP 會用它開啟官方帳號對話；若官方帳號要求先加好友，必須先完成加好友才能傳送預填綁定訊息。
-4. `LINE_PUBLIC_BASE_URL` 必須是 LINE 可連線且具有效 TLS 憑證的 HTTPS origin，不含尾端路徑，例如 `https://<public-host>`。Account Linking 的短效 redirect 會使用：
+4. `LINE_PUBLIC_BASE_URL` 必須是 LINE 可連線且具有效 TLS 憑證的 HTTPS origin，不含尾端路徑，例如 `https://<public-host>`。本機開發時，Compose 內的 `cloudflared` 會用 Quick Tunnel 把 `app:8000` 暴露成臨時 HTTPS 網址：啟動後執行 `docker compose logs cloudflared`，找到 `https://<隨機字串>.trycloudflare.com`，填入 `.env` 的 `LINE_PUBLIC_BASE_URL`，再重新執行 `docker compose up -d` 讓 `app` 與 `line_worker` 套用，並到 LINE Developers 更新 webhook URL。這個網址每次重啟 `cloudflared` 都會改變，需要重新設定。Account Linking 的短效 redirect 會使用：
 
    ```text
    https://<public-host>/api/integrations/line/account-link
@@ -359,10 +416,10 @@ LINE_CHANNEL_ACCESS_TOKEN=
 LINE_BOT_BASIC_ID=@your-bot
 LINE_PUBLIC_BASE_URL=https://example.invalid
 
-OLLAMA_BASE_URL=http://host.docker.internal:11434
+OLLAMA_BASE_URL=http://ollama:11434
 VISION_MODEL=qwen3-vl:8b-instruct
 ORDER_INTENT_MODEL=qwen3-vl:8b-instruct
-VISION_TIMEOUT_SECONDS=90
+VISION_TIMEOUT_SECONDS=300
 ORDER_INTENT_TIMEOUT_SECONDS=45
 
 LINE_WORKER_POLL_SECONDS=1

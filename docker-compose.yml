@@ -44,7 +44,7 @@ services:
     #
     # ⚠️ 這是**開發用**的 compose 檔（ADR-0004）。正式部署不該這樣做——多個副本
     # 同時啟動會有好幾個行程搶著跑同一份 migration。那邊要拆成獨立的部署步驟。
-    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --reload-dir /app/app"
+    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --reload-dir /app/app" --no-access-log
     volumes: &backend-volumes
       # 掛載本機原始碼進容器：改程式碼不用重建 image，跟本機開發手感一樣。
       # ⚠️ 左邊是主機路徑（搬家後多了 backend/），右邊是容器內路徑（沒變，
@@ -149,8 +149,6 @@ services:
     container_name: cloudflared
     restart: unless-stopped
     command: --no-autoupdate --url http://app:8000
-    #environment:
-    #  - TUNNEL_TOKEN=eyJhIjoiNTUwODk1YjQxMDAyMGRhOTM2MGVhZGMwNzI1NTFkOGEiLCJ0IjoiMjU3OTMxNmYtMGVmOS00MTNmLWFlNzMtYTBjYjM5YjMyOGUyIiwicyI6Ik56Z3hNalk1Tm1ZdE1EWXlOQzAwWlRnNExUbGxaRGd0TlRObE5tTXhNV016TnpRdyJ9
     depends_on:
       - app
 
